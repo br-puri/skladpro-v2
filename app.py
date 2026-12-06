@@ -88,7 +88,7 @@ def write_audit(response):
     return response
 
 
-_default_wh_cache = {'id': None, 'ts': 0}
+_default_wh_cache = {'id': None, 'doc_id': None, 'ts': 0}
 
 @app.context_processor
 def inject_defaults():
@@ -98,10 +98,14 @@ def inject_defaults():
     now = time.time()
     if now - _default_wh_cache['ts'] > 300:
         with get_db() as db:
-            wh = db.execute("SELECT id FROM warehouses WHERE LOWER(name) LIKE %s LIMIT 1", ('%brent%',)).fetchone()
-        _default_wh_cache['id'] = wh['id'] if wh else None
+            wh, doc_wh = db.batch(
+                ("SELECT id FROM warehouses WHERE LOWER(name) LIKE %s LIMIT 1", ('%brent%',)),
+                # Sales, purchases and quotes default to the main "Warehouse" (not the Shop)
+                "SELECT id FROM warehouses WHERE LOWER(TRIM(name)) = 'warehouse' ORDER BY id LIMIT 1")
+        _default_wh_cache['id'] = wh[0]['id'] if wh else None
+        _default_wh_cache['doc_id'] = doc_wh[0]['id'] if doc_wh else _default_wh_cache['id']
         _default_wh_cache['ts'] = now
-    return {'default_wh_id': _default_wh_cache['id']}
+    return {'default_wh_id': _default_wh_cache['id'], 'doc_wh_id': _default_wh_cache['doc_id']}
 
 
 @app.context_processor

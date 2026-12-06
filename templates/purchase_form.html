@@ -31,7 +31,7 @@
       <div class="form-group">
         <label class="form-label">Receive to Warehouse *</label>
         <select name="warehouse_id" class="form-control" required>
-          {% for w in warehouses %}<option value="{{ w['id'] }}" {{ 'selected' if purchase and purchase['warehouse_id'] == w['id'] else ('selected' if not purchase and w['id'] == default_wh_id) }}>{{ w['name'] }}</option>{% endfor %}
+          {% for w in warehouses %}<option value="{{ w['id'] }}" {{ 'selected' if purchase and purchase['warehouse_id'] == w['id'] else ('selected' if not purchase and w['id'] == doc_wh_id) }}>{{ w['name'] }}</option>{% endfor %}
         </select>
       </div>
       <div class="form-group">
