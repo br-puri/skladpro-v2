@@ -13,7 +13,7 @@
   .sl-desk-wrap{display:none!important}
   .sl-mob-list{display:block!important}
   .sl-filter-bar{flex-wrap:wrap!important;gap:8px!important}
-  .sl-filter-bar select,.sl-filter-bar input{width:100%!important;min-width:0!important}
+  .sl-filter-bar select,.sl-filter-bar input,.sl-filter-bar .search-input-wrap{width:100%!important;min-width:0!important;max-width:none!important}
 }
 .sl-mob-list{display:none}
 .sl-card{display:block;background:#fff;border:1px solid #eaecf0;border-radius:10px;padding:14px 16px;margin-bottom:10px;text-decoration:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -45,8 +45,12 @@
 
 <!-- Filter bar -->
 <form class="filter-bar sl-filter-bar" method="get">
-  <input type="text" name="q" value="{{ q }}" placeholder="Search invoice # or customer…" class="form-control" style="width:220px" autocomplete="off"
-         data-live-search=".sl-desk-row, .sl-card">
+  <div class="search-input-wrap">
+    <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>
+    <input type="text" name="q" value="{{ q }}" id="sales-q" class="search-input" autocomplete="off"
+           placeholder="Search invoice #, customer, product or article…"
+           data-live-search=".sl-desk-row, .sl-card" data-live-count="#sales-count" data-live-noun="record">
+  </div>
   <select name="customer_id" class="form-control" style="width:200px">
     <option value="">All customers</option>
     {% for c in customers %}
@@ -71,7 +75,7 @@
 <div class="sl-mob-list">
   {% if sales %}
   {% for s in sales %}
-  <a class="sl-card" href="{{ url_for('view_sale', sid=s['id']) }}" data-search="{{ [s['num'], s['customer']]|select|join(' ') }}">
+  <a class="sl-card" href="{{ url_for('view_sale', sid=s['id']) }}" data-search="{{ [s['num'], s['customer'], s['search_extra'], s['doc_date'], s['status'], '%.2f'|format(s['total'] or 0)]|select|join(' ') }}">
     <div class="sl-card-row">
       <span style="font-family:monospace;font-size:13px;font-weight:700;color:#1a6ef5;background:#eff6ff;padding:3px 8px;border-radius:5px">{{ s['num'] }}</span>
       <span style="font-size:16px;font-weight:700;color:#1a1a1a">£{{ "{:,.2f}".format(s['total']) }}</span>
@@ -103,7 +107,7 @@
 <div class="sl-desk-wrap" style="background:#fff;border:1px solid #eaecf0;border-radius:10px;overflow:hidden">
   <div class="card-header">
     <span class="card-title">Sales</span>
-    <span style="font-size:12px;color:#94a3b8">{{ sales | length }} record{{ 's' if sales | length != 1 }}</span>
+    <span id="sales-count" style="font-size:12px;color:#94a3b8">{{ sales | length }} record{{ 's' if sales | length != 1 }}</span>
   </div>
   {% if sales %}
   <table style="width:100%;border-collapse:collapse;font-size:13.5px">
@@ -122,7 +126,7 @@
     </thead>
     <tbody>
     {% for s in sales %}
-    <tr class="sl-desk-row" data-href="{{ url_for('view_sale', sid=s['id']) }}" data-search="{{ [s['num'], s['customer']]|select|join(' ') }}" style="border-bottom:1px solid #f0f2f5;transition:background .1s" onmouseover="this.style.background='#fafafa'" onmouseout="this.style.background=''">
+    <tr class="sl-desk-row" data-href="{{ url_for('view_sale', sid=s['id']) }}" data-search="{{ [s['num'], s['customer'], s['search_extra'], s['doc_date'], s['status'], '%.2f'|format(s['total'] or 0)]|select|join(' ') }}" style="border-bottom:1px solid #f0f2f5;transition:background .1s" onmouseover="this.style.background='#fafafa'" onmouseout="this.style.background=''">
       <td style="padding:13px 16px">
         <input type="checkbox" class="bulk-cb" value="{{ s['id'] }}">
       </td>
@@ -235,5 +239,12 @@ document.addEventListener('click', function(e) {
     document.querySelectorAll('.row-dropdown').forEach(d => d.style.display = 'none');
   }
 });
+</script>
+<script>
+// Focus the search on desktop, like the POS (skipped on phones so the keyboard doesn't pop up)
+(function () {
+  var q = document.getElementById('sales-q');
+  if (q && window.matchMedia('(min-width: 769px)').matches) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+})();
 </script>
 {% endblock %}

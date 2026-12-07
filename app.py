@@ -3648,15 +3648,22 @@ def sales():
             where += " AND s.status = %s"
             params.append(status_filter)
         if q:
-            where += " AND (s.num ILIKE %s OR s.customer ILIKE %s OR c.company ILIKE %s OR c.name ILIKE %s)"
-            params += [f'%{q}%'] * 4
+            where += (" AND (s.num ILIKE %s OR s.customer ILIKE %s OR c.company ILIKE %s OR c.name ILIKE %s"
+                      " OR EXISTS (SELECT 1 FROM sale_items si JOIN products p ON p.id=si.product_id"
+                      " WHERE si.sale_id=s.id AND (p.name ILIKE %s OR p.article ILIKE %s OR p.sku ILIKE %s)))")
+            params += [f'%{q}%'] * 7
         rows, customers = db.batch(
             (f"""SELECT s.*, COALESCE(NULLIF(c.company,''), NULLIF(s.customer,''), c.name) as customer,
-                       COALESCE(ip.paid_sum, 0) AS paid_amount
+                       COALESCE(ip.paid_sum, 0) AS paid_amount,
+                       CONCAT_WS(' ', s.customer, c.name, c.company, c.email, c.phone, it.words) AS search_extra
                 FROM sales s
                 LEFT JOIN contacts c ON c.id=s.customer_id
                 LEFT JOIN (SELECT sale_id, SUM(amount) AS paid_sum FROM invoice_payments GROUP BY sale_id) ip
                        ON ip.sale_id = s.id
+                LEFT JOIN (SELECT si.sale_id,
+                                  STRING_AGG(CONCAT_WS(' ', p.name, p.article, p.sku), ' ') AS words
+                           FROM sale_items si JOIN products p ON p.id=si.product_id
+                           GROUP BY si.sale_id) it ON it.sale_id = s.id
                 {where} ORDER BY s.doc_date DESC""", params),
             "SELECT id, COALESCE(NULLIF(company,''), name) as label FROM contacts WHERE type='customer' ORDER BY LOWER(COALESCE(NULLIF(TRIM(company),''), name))")
         # Real outstanding per invoice: 0 if flagged paid, else total - payments received (floored at 0)
