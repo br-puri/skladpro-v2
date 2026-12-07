@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{ brand }} Trade Catalogue</title>
+<meta name="description" content="{{ brand }} trade catalogue: browse the full range page by page or download the PDF.">
+<meta property="og:title" content="{{ brand }} Trade Catalogue">
+<meta property="og:description" content="Browse the full range page by page or download the PDF.">
+<meta name="theme-color" content="#141417">
+<link rel="icon" href="{{ url_for('static', filename='icon-192.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+<style>
+  :root { --gold: #d9a024; --gold-2: #f0bb45; --ink: #141417; --panel: #1d1e23; --line: rgba(255,255,255,.09); --muted: #9a9ca6; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    color: #f2f2f4; overflow: hidden; display: flex; flex-direction: column;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 42%, rgba(217,160,36,.13), transparent 70%),
+      radial-gradient(circle at 1px 1px, rgba(255,255,255,.045) 1px, transparent 0) 0 0 / 22px 22px,
+      var(--ink);
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; }
+  svg { display: block; }
+
+  /* ── Top bar ─────────────────────────────────────────── */
+  header {
+    flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 22px; padding-top: max(14px, env(safe-area-inset-top));
+  }
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .brand img { height: 36px; width: auto; border-radius: 7px; background: #fff; padding: 3px 5px; }
+  .brand .wordmark { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+  .brand .t { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; padding-left: 14px; border-left: 2px solid var(--gold); }
+  .brand .t b { font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  .brand .t span { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+  .tools { display: flex; align-items: center; gap: 8px; }
+  .tool {
+    display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 20px;
+    background: rgba(255,255,255,.06); border: 1px solid var(--line); cursor: pointer; text-decoration: none;
+    font-size: 13.5px; font-weight: 500; color: #f2f2f4; white-space: nowrap; transition: background .15s, border-color .15s;
+  }
+  .tool:hover { background: rgba(255,255,255,.11); border-color: rgba(255,255,255,.2); }
+  .tool.icon { width: 40px; padding: 0; justify-content: center; }
+  .tool.gold { background: var(--gold); border-color: var(--gold); color: #17130a; font-weight: 650; }
+  .tool.gold:hover { background: var(--gold-2); border-color: var(--gold-2); }
+  .tool svg { width: 17px; height: 17px; }
+
+  /* ── Stage ───────────────────────────────────────────── */
+  main { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 22px; padding: 4px 16px 0; }
+  /* Width of the open book: two A4 pages side by side, as tall as the screen allows */
+  #book-wrap { width: min(calc(100vw - 180px), calc((100vh - 190px) * 1.4142)); transition: transform .6s cubic-bezier(.3,.7,.3,1); }
+  #book .page { background: #fff; overflow: hidden; box-shadow: 0 30px 70px -20px rgba(0,0,0,.7); }
+  #book .page img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+  #book .page .ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  #book .page .ph i { width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid #e5e7eb; border-top-color: var(--gold); animation: spin .8s linear infinite; }
+  .stf__parent { margin: 0 auto; }
+  .side {
+    flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.05); border: 1px solid var(--line); cursor: pointer; transition: all .15s;
+  }
+  .side:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); background: rgba(217,160,36,.08); }
+  .side:disabled { opacity: .25; cursor: default; }
+  .side svg { width: 22px; height: 22px; }
+
+  /* ── Bottom bar ──────────────────────────────────────── */
+  .dock-wrap { flex: 0 0 auto; display: flex; justify-content: center; padding: 14px 14px; padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .dock {
+    display: flex; align-items: center; gap: 14px; padding: 8px 10px 8px 18px; border-radius: 30px;
+    background: rgba(29,30,35,.92); border: 1px solid var(--line); box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  #section-name { font-size: 12.5px; color: var(--gold); font-weight: 600; letter-spacing: .3px; min-width: 90px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #scrub { -webkit-appearance: none; appearance: none; width: 260px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.15); outline: none; cursor: pointer; }
+  #scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--gold); border: 3px solid #1d1e23; box-shadow: 0 0 0 1px var(--gold); }
+  #scrub::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); border: 3px solid #1d1e23; }
+  #label { font-size: 13px; font-variant-numeric: tabular-nums; color: #d6d7dc; min-width: 64px; text-align: right; }
+  .dock .mini { display: none; }
+
+  /* ── Sections drawer ─────────────────────────────────── */
+  #veil { position: fixed; inset: 0; background: rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
+  #drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(330px, 88vw); z-index: 21; background: var(--panel);
+    border-left: 1px solid var(--line); transform: translateX(100%); transition: transform .25s ease; display: flex; flex-direction: column;
+  }
+  body.drawer-open #veil { opacity: 1; pointer-events: auto; }
+  body.drawer-open #drawer { transform: none; }
+  #drawer h2 { margin: 0; padding: 22px 22px 14px; font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }
+  #drawer h2 button { background: none; border: 0; cursor: pointer; color: var(--muted); padding: 4px; }
+  #sec-list { list-style: none; margin: 0; padding: 0 10px 20px; overflow-y: auto; }
+  #sec-list button {
+    width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px; border: 0; border-radius: 10px;
+    background: none; cursor: pointer; text-align: left; transition: background .12s;
+  }
+  #sec-list button:hover { background: rgba(255,255,255,.06); }
+  #sec-list button.on { background: rgba(217,160,36,.12); }
+  #sec-list .n { font-size: 12px; font-weight: 700; color: var(--gold); width: 22px; font-variant-numeric: tabular-nums; }
+  #sec-list .nm { flex: 1; font-size: 14.5px; font-weight: 500; }
+  #sec-list .pg { font-size: 12px; color: var(--muted); }
+
+  #status { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: var(--muted); font-size: 14px; pointer-events: none; }
+  .spinner { width: 34px; height: 34px; border: 3px solid rgba(255,255,255,.12); border-top-color: var(--gold); border-radius: 50%; animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #status.error { pointer-events: auto; }
+  #status.error .spinner { display: none; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 760px) {
+    header { padding: 10px 12px; padding-top: max(10px, env(safe-area-inset-top)); }
+    .brand { gap: 10px; }
+    .brand img { height: 30px; }
+    .brand .t { padding-left: 10px; }
+    .brand .t span { display: none; }
+    .tool { height: 36px; padding: 0 12px; }
+    .tool.icon { width: 36px; }
+    .tool .lbl { display: none; }
+    .tool.has-lbl { width: 36px; padding: 0; justify-content: center; }
+    #fs { display: none; }
+    .side { display: none; }
+    main { padding: 0 10px; }
+    #book-wrap { width: min(calc(100vw - 24px), calc((100vh - 170px) * 0.7071)); }
+    .dock { gap: 10px; padding: 6px 6px 6px 6px; width: 100%; max-width: 420px; }
+    .dock .mini { display: flex; width: 38px; height: 38px; }
+    .dock .mini svg { width: 18px; height: 18px; }
+    #section-name { display: none; }
+    #scrub { flex: 1; width: auto; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    {% if co.get('co_logo') %}<img src="{{ url_for('static', filename='uploads/' + co['co_logo']) }}" alt="{{ brand }}">{% else %}<span class="wordmark">{{ brand }}</span>{% endif %}
+    <div class="t"><b>Trade Catalogue</b><span id="meta">Wholesale range</span></div>
+  </div>
+  <div class="tools">
+    <button class="tool has-lbl hidden" id="open-sections" aria-label="Sections">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 5h10M7 10h10M7 15h10"/><circle cx="3.2" cy="5" r=".9" fill="currentColor"/><circle cx="3.2" cy="10" r=".9" fill="currentColor"/><circle cx="3.2" cy="15" r=".9" fill="currentColor"/></svg>
+      <span class="lbl">Sections</span>
+    </button>
+    <button class="tool icon" id="fs" aria-label="Full screen" title="Full screen">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5V3h4.5M17 7.5V3h-4.5M3 12.5V17h4.5M17 12.5V17h-4.5"/></svg>
+    </button>
+    <a class="tool gold has-lbl" href="{{ url_for('catalog_public_pdf', v=pdf_v, download=1) }}" aria-label="Download PDF">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>
+      <span class="lbl">Download PDF</span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <button class="side hidden" id="prev" aria-label="Previous page" disabled>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <div id="book-wrap"><div id="book"></div></div>
+  <button class="side hidden" id="next" aria-label="Next page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+  </button>
+</main>
+
+<div class="dock-wrap hidden" id="dock-wrap">
+  <div class="dock">
+    <button class="side mini" id="prev-m" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="section-name"></span>
+    <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Page">
+    <span id="label"></span>
+    <button class="side mini" id="next-m" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+
+<div id="veil"></div>
+<aside id="drawer" aria-label="Sections">
+  <h2>Sections <button id="close-sections" aria-label="Close"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5 5 15"/></svg></button></h2>
+  <ul id="sec-list"></ul>
+</aside>
+
+<div id="status"><div class="spinner"></div><div id="status-text">Opening catalogue…</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
+<script>
+(function () {
+  var PDF_URL = {{ url_for('catalog_public_pdf', v=pdf_v) | tojson }};
+  var $ = function (id) { return document.getElementById(id); };
+  var statusEl = $('status'), statusText = $('status-text');
+  function fail(msg) {
+    statusEl.classList.add('error');
+    statusText.innerHTML = msg + ' <a href="' + PDF_URL + '" style="color:#d9a024">Open the PDF instead</a>';
+  }
+  if (!window.pdfjsLib || !window.St) { fail('The page viewer could not load.'); return; }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+
+  // Full screen (not offered where the browser can't do it, e.g. iPhone Safari)
+  var fsBtn = $('fs'), root = document.documentElement;
+  if (!(root.requestFullscreen || root.webkitRequestFullscreen)) fsBtn.classList.add('hidden');
+  fsBtn.addEventListener('click', function () {
+    if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+  });
+
+  pdfjsLib.getDocument(PDF_URL).promise.then(function (pdf) {
+    var N = pdf.numPages;
+    var book = $('book');
+    var pages = [];
+    for (var i = 0; i < N; i++) {
+      var d = document.createElement('div');
+      d.className = 'page';
+      d.innerHTML = '<div class="ph"><i></i></div>';
+      book.appendChild(d); pages.push(d);
+    }
+
+    // Page images are drawn on demand (current spread and a few either side),
+    // one at a time, and kept as JPEGs so phones don't run out of memory.
+    var done = {}, queued = {}, queue = [], busy = false;
+    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+    function targetWidth() {
+      var b = flip.getBoundsRect ? flip.getBoundsRect() : null;
+      var w = b ? b.pageWidth : 600;
+      return Math.min(1800, Math.max(700, Math.round(w * Math.min(window.devicePixelRatio || 1, 2) * 1.15)));
+    }
+    function pump() {
+      if (busy || !queue.length) return;
+      busy = true;
+      var n = queue.shift();
+      pdf.getPage(n + 1).then(function (pg) {
+        var vp1 = pg.getViewport({ scale: 1 });
+        var vp = pg.getViewport({ scale: targetWidth() / vp1.width });
+        canvas.width = Math.round(vp.width); canvas.height = Math.round(vp.height);
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        return pg.render({ canvasContext: ctx, viewport: vp }).promise.then(function () {
+          return new Promise(function (res) { canvas.toBlob(res, 'image/jpeg', 0.88); });
+        });
+      }).then(function (blob) {
+        var img = new Image();
+        img.alt = 'Catalogue page ' + (n + 1);
+        img.src = URL.createObjectURL(blob);
+        pages[n].innerHTML = ''; pages[n].appendChild(img);
+        done[n] = true;
+      }).catch(function () { delete queued[n]; })
+        .then(function () { busy = false; pump(); });
+    }
+    function want(n) {
+      if (n >= 0 && n < N && !done[n] && !queued[n]) { queued[n] = true; queue.push(n); }
+    }
+    function prefetch(idx) {
+      // Nearest pages first, so the visible spread appears before the ones behind it
+      [idx, idx + 1, idx + 2, idx - 1, idx + 3, idx + 4, idx - 2, idx + 5].forEach(want);
+      pump();
+    }
+
+    var flip = new St.PageFlip(book, {
+      width: 595, height: 842, size: 'stretch',
+      minWidth: 260, maxWidth: 1200, minHeight: 368, maxHeight: 1700,
+      showCover: true, usePortrait: true, mobileScrollSupport: false,
+      maxShadowOpacity: 0.5, flippingTime: 800, drawShadow: true
+    });
+    flip.loadFromHTML(pages);
+
+    var sections = [];
+    var scrub = $('scrub'), label = $('label');
+    scrub.max = N - 1;
+    var navPrev = [$('prev'), $('prev-m')], navNext = [$('next'), $('next-m')];
+
+    function sectionAt(page) {
+      var s = null;
+      sections.forEach(function (it) { if (it.idx <= page) s = it; });
+      return s;
+    }
+    function update() {
+      var i = flip.getCurrentPageIndex();
+      var portrait = flip.getOrientation() === 'portrait';
+      var right = (!portrait && i > 0 && i + 1 < N) ? i + 1 : i;   // page shown on the right of a spread
+      label.textContent = (right > i ? (i + 1) + '–' + (right + 1) : (i + 1)) + ' / ' + N;
+      scrub.value = i;
+      // A closed book (front or back cover alone) slides over so the visible page is centred
+      var shift = 0;
+      if (!portrait && i === 0) shift = -25;
+      else if (!portrait && i + 1 >= N && N % 2 === 0) shift = 25;
+      $('book-wrap').style.transform = shift ? 'translateX(' + shift + '%)' : '';
+      var atStart = i <= 0, atEnd = right >= N - 1;
+      navPrev.forEach(function (b) { b.disabled = atStart; });
+      navNext.forEach(function (b) { b.disabled = atEnd; });
+      var sec = sectionAt(right);
+      $('section-name').textContent = sec ? sec.title : (i === 0 ? 'Cover' : '');
+      document.querySelectorAll('#sec-list button').forEach(function (b) { b.classList.toggle('on', !!sec && +b.dataset.idx === sec.idx); });
+      prefetch(i);
+    }
+    function go(n) { prefetch(n); flip.turnToPage(n); update(); }
+
+    flip.on('flip', update);
+    flip.on('changeOrientation', update);
+    navPrev.forEach(function (b) { b.addEventListener('click', function () { flip.flipPrev(); }); });
+    navNext.forEach(function (b) { b.addEventListener('click', function () { flip.flipNext(); }); });
+    scrub.addEventListener('input', function () {
+      var n = +scrub.value;
+      label.textContent = (n + 1) + ' / ' + N;
+      var sec = sectionAt(n);
+      $('section-name').textContent = sec ? sec.title : (n === 0 ? 'Cover' : '');
+    });
+    scrub.addEventListener('change', function () { go(+scrub.value); });
+
+    function openDrawer(open) { document.body.classList.toggle('drawer-open', open); }
+    $('open-sections').addEventListener('click', function () { openDrawer(true); });
+    $('close-sections').addEventListener('click', function () { openDrawer(false); });
+    $('veil').addEventListener('click', function () { openDrawer(false); });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.target === scrub) return;
+      if (e.key === 'Escape') openDrawer(false);
+      else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); flip.flipNext(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); flip.flipPrev(); }
+      else if (e.key === 'Home') go(0);
+      else if (e.key === 'End') go(N - 1);
+    });
+
+    // Sections come from the PDF's bookmarks (one per category)
+    pdf.getOutline().then(function (outline) {
+      return Promise.all((outline || []).map(function (item) {
+        var dest = item.dest;
+        return (typeof dest === 'string' ? pdf.getDestination(dest) : Promise.resolve(dest))
+          .then(function (d) { return d ? pdf.getPageIndex(d[0]) : null; })
+          .then(function (idx) { return { title: item.title, idx: idx }; })
+          .catch(function () { return null; });
+      }));
+    }).then(function (items) {
+      sections = (items || []).filter(function (it) { return it && it.idx !== null; });
+      $('meta').textContent = (sections.length ? sections.length + ' sections · ' : '') + N + ' pages';
+      if (!sections.length) return;
+      var list = $('sec-list');
+      sections.forEach(function (it, k) {
+        var li = document.createElement('li'), b = document.createElement('button');
+        b.dataset.idx = it.idx;
+        b.innerHTML = '<span class="n">' + String(k + 1).padStart(2, '0') + '</span><span class="nm"></span><span class="pg">p. ' + (it.idx + 1) + '</span>';
+        b.querySelector('.nm').textContent = it.title;
+        b.addEventListener('click', function () { openDrawer(false); prefetch(it.idx); flip.flip(it.idx); });
+        li.appendChild(b); list.appendChild(li);
+      });
+      $('open-sections').classList.remove('hidden');
+      update();
+    }).catch(function () {});
+
+    statusEl.classList.add('hidden');
+    $('dock-wrap').classList.remove('hidden');
+    $('prev').classList.remove('hidden'); $('next').classList.remove('hidden');
+    update();
+  }).catch(function () { fail('The catalogue could not be opened.'); });
+})();
+</script>
+</body>
+</html>

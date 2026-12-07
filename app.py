@@ -37,7 +37,7 @@ CHROME_PATH = os.environ.get('CHROME_PATH', '/Applications/Google Chrome.app/Con
 # One-time tokens for headless catalog rendering (no auth needed for the renderer)
 _catalog_tokens: dict = {}
 
-PUBLIC_ROUTES = {'login', 'static', 'catalog_render', 'invoice_pdf_public'}
+PUBLIC_ROUTES = {'login', 'static', 'catalog_render', 'invoice_pdf_public', 'catalog_public', 'catalog_public_pdf'}
 
 @app.before_request
 def require_login():
@@ -1488,10 +1488,8 @@ def catalog_render():
                            now=date.today())
 
 
-@app.route('/products/catalog/b2b.pdf', endpoint='catalog_b2b_pdf')
-@app.route('/products/catalog/pdf')
-def catalog_pdf_download():
-    """Generate the branded print catalogue with full names and optional prices."""
+def _build_catalog_pdf(b2b):
+    """Build the branded print catalogue. b2b=True leaves prices out. Returns (pdf_bytes, filename)."""
     from reportlab.lib.pagesizes import A4
     from reportlab.lib import colors
     from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame,
@@ -1503,10 +1501,9 @@ def catalog_pdf_download():
     from reportlab.lib.enums import TA_RIGHT, TA_LEFT, TA_CENTER
     from PIL import Image as PILImage
 
-    from xml.sax.saxutils import escape
+    from xml.sax.saxutils import escape, unescape
     products, categories = _catalog_data()
     co = get_settings()
-    b2b = request.endpoint == 'catalog_b2b_pdf'
     show_prices = not b2b and (co.get('co_catalog_prices', '') != '0')
 
     GOLD  = colors.HexColor('#d9a024')
@@ -1623,6 +1620,11 @@ def catalog_pdf_download():
         def afterFlowable(self, flowable):
             for entry in getattr(flowable, '_toc_entries', []):
                 self.notify('TOCEntry', (0, entry, self.page))
+                # PDF bookmark per category: shows in PDF readers' sidebar and
+                # feeds the "Jump to section" menu of the online catalogue.
+                key = 'sec%d' % id(flowable)
+                self.canv.bookmarkPage(key)
+                self.canv.addOutlineEntry(unescape(entry), key, level=0)
 
     doc = CatalogueDoc(buf, pagesize=A4)
     doc.addPageTemplates([
@@ -1895,12 +1897,84 @@ def catalog_pdf_download():
     doc.title = 'NEON Trade Catalogue' if b2b else 'NEON Product Catalogue'
     doc.author = 'NEON'
     doc.multiBuild(story)
-    buf.seek(0)
     prefix = "NEON_Trade_Catalogue" if b2b else "Product_Catalogue"
     fname = f"{prefix}_{date.today().strftime('%Y%m%d')}.pdf"
+    return buf.getvalue(), fname
+
+
+@app.route('/products/catalog/b2b.pdf', endpoint='catalog_b2b_pdf')
+@app.route('/products/catalog/pdf')
+def catalog_pdf_download():
+    """Generate the branded print catalogue with full names and optional prices."""
+    b2b = request.endpoint == 'catalog_b2b_pdf'
+    data, fname = _build_catalog_pdf(b2b)
     download = b2b or request.args.get('download') == '1'
-    resp = send_file(buf, mimetype='application/pdf', download_name=fname, as_attachment=download)
+    resp = send_file(io.BytesIO(data), mimetype='application/pdf', download_name=fname, as_attachment=download)
     resp.headers['Cache-Control'] = 'private, no-store'
+    return resp
+
+
+# ── Public flipbook catalogue (no login, no prices) ──────────────────────────
+# The trade (no-price) PDF takes ~5 s to build, so it's cached per worker and
+# only rebuilt when something it shows changes (catalogue products, their
+# order, or the company details). Browsers revalidate with the fingerprint as ETag.
+_public_catalog_cache = {'fp': None, 'pdf': None}
+_public_catalog_lock = threading.Lock()
+
+
+def _catalog_fingerprint():
+    with get_db() as db:
+        row = db.execute("""SELECT md5(
+              COALESCE((SELECT string_agg(row_to_json(p)::text, '|' ORDER BY p.id) FROM products p WHERE p.in_catalog=1), '')
+            || COALESCE((SELECT string_agg(row_to_json(o)::text, '|' ORDER BY o.category) FROM catalog_category_order o), '')
+            || COALESCE((SELECT string_agg(row_to_json(o)::text, '|' ORDER BY o.category, o.subcategory) FROM catalog_subcategory_order o), '')
+            || COALESCE((SELECT string_agg(row_to_json(o)::text, '|' ORDER BY o.product_id) FROM catalog_product_order o), '')
+            || COALESCE((SELECT string_agg(key || '=' || COALESCE(value, ''), '|' ORDER BY key) FROM settings WHERE key LIKE 'co%%'), '')
+            || %s) AS fp""", (date.today().isoformat() + _catalog_code_rev(),)).fetchone()
+    return row['fp']
+
+
+def _catalog_code_rev():
+    """Hash of the PDF builder's source, so a layout change also gives the PDF a new version."""
+    rev = _public_catalog_cache.get('code_rev')
+    if rev is None:
+        import hashlib, inspect
+        try:
+            rev = hashlib.md5(inspect.getsource(_build_catalog_pdf).encode()).hexdigest()[:8]
+        except (OSError, TypeError):
+            rev = str(int(time.time()))
+        _public_catalog_cache['code_rev'] = rev
+    return rev
+
+
+def _public_catalog_pdf():
+    fp = _catalog_fingerprint()
+    if _public_catalog_cache['fp'] != fp:
+        with _public_catalog_lock:            # one build at a time; later requests reuse it
+            if _public_catalog_cache['fp'] != fp:
+                data, _ = _build_catalog_pdf(b2b=True)
+                _public_catalog_cache.update(fp=fp, pdf=data)
+    return _public_catalog_cache['pdf'], fp
+
+
+@app.route('/catalogue')
+def catalog_public():
+    # The PDF link carries the fingerprint, so Cloudflare/browsers can cache each
+    # version for good and a catalogue change simply produces a new link.
+    return render_template('catalogue_flip.html', co=get_settings(), brand='NEON',
+                           pdf_v=_catalog_fingerprint()[:12])
+
+
+@app.route('/catalogue.pdf')
+def catalog_public_pdf():
+    data, fp = _public_catalog_pdf()
+    name = f"NEON_Catalogue_{date.today().strftime('%Y%m%d')}.pdf"
+    resp = send_file(io.BytesIO(data), mimetype='application/pdf', download_name=name,
+                     as_attachment=request.args.get('download') == '1', etag=fp, conditional=True)
+    if request.args.get('v') == fp[:12]:
+        resp.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+    else:
+        resp.headers['Cache-Control'] = 'no-store'   # unversioned or out-of-date link: always fresh
     return resp
 
 
