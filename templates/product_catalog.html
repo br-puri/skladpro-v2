@@ -536,7 +536,7 @@
         <div class="cat-card prod-card"
              data-pid="{{ p['id'] }}"
              data-name="{{ p['name']|lower }}"
-             data-sku="{{ (p['sku'] or '')|lower }}"
+             data-sku="{{ ((p['article'] or '') ~ ' ' ~ (p['sku'] or ''))|lower }}"
              data-barcode="{{ p['barcode'] or '' }}"
              data-category="{{ cat }}"
              ondblclick="window.location='/products/edit/{{ p['id'] }}'">
@@ -565,7 +565,7 @@
           <!-- Body -->
           <div class="cat-body">
             <div class="cat-name">{{ p['name'] }}</div>
-            <div class="cat-sku">{{ p['sku'] or '—' }}</div>
+            <div class="cat-sku">{{ p['article'] or p['sku'] or '—' }}</div>
 
             <!-- Print-only Magnum-style spec table -->
             <table class="print-spec">
@@ -574,7 +574,7 @@
               </thead>
               <tbody>
                 <tr>
-                  <td class="print-spec-code">{{ p['sku'] or '—' }}</td>
+                  <td class="print-spec-code">{{ p['article'] or p['sku'] or '—' }}</td>
                   <td class="print-spec-carton">
                     {% if p['carton_qty'] %}{{ p['carton_qty']|int }} {{ p['unit'] or 'pcs' }}/ctn{% else %}—{% endif %}
                   </td>
@@ -616,7 +616,7 @@
             <button type="button" class="catalogue-close" onclick="toggleDetails(this)">Close details ×</button>
             <div class="cat-overlay-title">{{ p['name'] }}</div>
             <dl class="cat-overlay-grid">
-              {% if p['sku'] %}<dt>Article</dt><dd>{{ p['sku'] }}</dd>{% endif %}
+              {% if p['article'] or p['sku'] %}<dt>Article</dt><dd>{{ p['article'] or p['sku'] }}</dd>{% endif %}
               {% if p['barcode'] %}<dt>Barcode</dt><dd>{{ p['barcode'] }}</dd>{% endif %}
               {% if p['length'] or p['width'] or p['height'] %}<dt>Dimensions</dt><dd>{{ p['length']|int }}×{{ p['width']|int }}×{{ p['height']|int }} cm</dd>{% endif %}
               {% if p['weight'] %}<dt>Weight</dt><dd>{{ p['weight'] }} kg</dd>{% endif %}

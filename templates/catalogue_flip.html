@@ -58,6 +58,22 @@
   #book .page .ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
   #book .page .ph i { width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid #e5e7eb; border-top-color: var(--gold); animation: spin .8s linear infinite; }
   .stf__parent { margin: 0 auto; }
+  /* Single-page mode (phones / narrow windows): our own page turn, hinged on the
+     left edge, so going back is exactly the forward turn played in reverse. */
+  body.single-mode #book-wrap { width: min(calc(100vw - 24px), calc((100vh - 170px) * 0.7071)); }
+  @media (min-width: 761px) { body.single-mode #book-wrap { width: min(calc(100vw - 180px), calc((100vh - 190px) * 0.7071)); } }
+  #book.single { position: relative; width: 100%; aspect-ratio: 595 / 842; perspective: 2400px; touch-action: pan-y; cursor: pointer; }
+  #book.single .page {
+    position: absolute; inset: 0; transform-origin: left center; transform: rotateY(0deg);
+    backface-visibility: hidden; -webkit-backface-visibility: hidden; will-change: transform;
+    transition: transform .7s cubic-bezier(.45,.05,.25,1);
+  }
+  #book.single .page::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .7s;
+    background: linear-gradient(to right, rgba(0,0,0,.28), rgba(0,0,0,.06) 35%, rgba(255,255,255,0) 60%, rgba(0,0,0,.12));
+  }
+  #book.single .page.turning::after { opacity: 1; }
+  #book.single .page.turned { transform: rotateY(-180deg); }
   .side {
     flex: 0 0 auto; width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
     background: rgba(255,255,255,.05); border: 1px solid var(--line); cursor: pointer; transition: all .15s;
@@ -217,8 +233,7 @@
     var done = {}, queued = {}, queue = [], busy = false;
     var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
     function targetWidth() {
-      var b = flip.getBoundsRect ? flip.getBoundsRect() : null;
-      var w = b ? b.pageWidth : 600;
+      var w = (typeof bk !== 'undefined' && bk) ? bk.pageWidth() : 600;
       return Math.min(1800, Math.max(700, Math.round(w * Math.min(window.devicePixelRatio || 1, 2) * 1.15)));
     }
     function pump() {
@@ -251,13 +266,96 @@
       pump();
     }
 
-    var flip = new St.PageFlip(book, {
-      width: 595, height: 842, size: 'stretch',
-      minWidth: 260, maxWidth: 1200, minHeight: 368, maxHeight: 1700,
-      showCover: true, usePortrait: true, mobileScrollSupport: false,
-      maxShadowOpacity: 0.5, flippingTime: 800, drawShadow: true
+    var portrait = wantSingle();
+    var hm = /page=(\d+)/.exec(location.hash);
+    var start = hm ? Math.min(N - 1, Math.max(0, +hm[1] - 1)) : 0;
+    var bk = portrait ? singleBook(start) : spreadBook(start);
+
+    function wantSingle() {
+      var two = Math.min(innerWidth - 180, (innerHeight - 190) * 1.4142);
+      return innerWidth <= 760 || two < 520;
+    }
+    // Switching between one page and two-page spreads (rotating a tablet, resizing
+    // the window) reloads the viewer at the same page.
+    var rt = null;
+    addEventListener('resize', function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () {
+        if (wantSingle() !== portrait) { location.hash = 'page=' + (bk.index() + 1); location.reload(); }
+      }, 250);
     });
-    flip.loadFromHTML(pages);
+
+    function spreadBook(start) {
+      var flip = new St.PageFlip(book, {
+        width: 595, height: 842, size: 'stretch',
+        minWidth: 260, maxWidth: 1200, minHeight: 368, maxHeight: 1700,
+        showCover: true, usePortrait: false, mobileScrollSupport: false, startPage: start,
+        maxShadowOpacity: 0.5, flippingTime: 800, drawShadow: true
+      });
+      flip.loadFromHTML(pages);
+      flip.on('flip', function () { update(); });
+      return {
+        index: function () { return flip.getCurrentPageIndex(); },
+        next: function () { flip.flipNext(); },
+        prev: function () { flip.flipPrev(); },
+        flipTo: function (n) { flip.flip(n); },
+        go: function (n) { flip.turnToPage(n); update(); },
+        pageWidth: function () { return flip.getBoundsRect().pageWidth; }
+      };
+    }
+
+    function singleBook(start) {
+      document.body.classList.add('single-mode');
+      book.classList.add('single');
+      var cur = start, busy = false, T = 720;
+      function layout() {
+        pages.forEach(function (p, k) {
+          p.style.transition = 'none';
+          p.classList.remove('turning');
+          p.classList.toggle('turned', k < cur);
+          p.style.zIndex = k < cur ? k : 2 * N - k;     // unturned pages: current one on top
+        });
+        void book.offsetWidth;
+        pages.forEach(function (p) { p.style.transition = ''; });
+      }
+      // Forward: the current page swings away around the left edge.
+      // Back: the previous page swings back along the same path.
+      function turn(p, toTurned, after) {
+        busy = true;
+        p.style.zIndex = 3 * N;
+        p.classList.add('turning');
+        void p.offsetWidth;
+        p.classList.toggle('turned', toTurned);
+        update();
+        setTimeout(function () { layout(); busy = false; if (after) after(); }, T);
+      }
+      var api = {
+        index: function () { return cur; },
+        next: function () { if (busy || cur >= N - 1) return; var p = pages[cur]; cur++; turn(p, true); },
+        prev: function () { if (busy || cur <= 0) return; cur--; turn(pages[cur], false); },
+        flipTo: function (n) {
+          if (n === cur + 1) api.next(); else if (n === cur - 1) api.prev(); else api.go(n);
+        },
+        go: function (n) { cur = Math.min(N - 1, Math.max(0, n)); layout(); update(); },
+        pageWidth: function () { return book.getBoundingClientRect().width || 600; }
+      };
+      layout();
+      // Tap the right half for the next page, the left half for the previous one; or swipe.
+      var sx = null, sy = null, swiped = false;
+      book.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiped = false; }, { passive: true });
+      book.addEventListener('touchend', function (e) {
+        if (sx === null) return;
+        var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = true; dx < 0 ? api.next() : api.prev(); }
+        sx = null;
+      });
+      book.addEventListener('click', function (e) {
+        if (swiped) { swiped = false; return; }
+        var r = book.getBoundingClientRect();
+        (e.clientX - r.left > r.width * 0.4) ? api.next() : api.prev();
+      });
+      return api;
+    }
 
     var sections = [];
     var scrub = $('scrub'), label = $('label');
@@ -270,8 +368,7 @@
       return s;
     }
     function update() {
-      var i = flip.getCurrentPageIndex();
-      var portrait = flip.getOrientation() === 'portrait';
+      var i = bk.index();
       var right = (!portrait && i > 0 && i + 1 < N) ? i + 1 : i;   // page shown on the right of a spread
       label.textContent = (right > i ? (i + 1) + '–' + (right + 1) : (i + 1)) + ' / ' + N;
       scrub.value = i;
@@ -287,13 +384,12 @@
       $('section-name').textContent = sec ? sec.title : (i === 0 ? 'Cover' : '');
       document.querySelectorAll('#sec-list button').forEach(function (b) { b.classList.toggle('on', !!sec && +b.dataset.idx === sec.idx); });
       prefetch(i);
+      if (history.replaceState) history.replaceState(null, '', i ? '#page=' + (i + 1) : location.pathname + location.search);
     }
-    function go(n) { prefetch(n); flip.turnToPage(n); update(); }
+    function go(n) { prefetch(n); bk.go(n); }
 
-    flip.on('flip', update);
-    flip.on('changeOrientation', update);
-    navPrev.forEach(function (b) { b.addEventListener('click', function () { flip.flipPrev(); }); });
-    navNext.forEach(function (b) { b.addEventListener('click', function () { flip.flipNext(); }); });
+    navPrev.forEach(function (b) { b.addEventListener('click', function () { bk.prev(); }); });
+    navNext.forEach(function (b) { b.addEventListener('click', function () { bk.next(); }); });
     scrub.addEventListener('input', function () {
       var n = +scrub.value;
       label.textContent = (n + 1) + ' / ' + N;
@@ -310,8 +406,8 @@
     document.addEventListener('keydown', function (e) {
       if (e.target === scrub) return;
       if (e.key === 'Escape') openDrawer(false);
-      else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); flip.flipNext(); }
-      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); flip.flipPrev(); }
+      else if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); bk.next(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); bk.prev(); }
       else if (e.key === 'Home') go(0);
       else if (e.key === 'End') go(N - 1);
     });
@@ -335,7 +431,7 @@
         b.dataset.idx = it.idx;
         b.innerHTML = '<span class="n">' + String(k + 1).padStart(2, '0') + '</span><span class="nm"></span><span class="pg">p. ' + (it.idx + 1) + '</span>';
         b.querySelector('.nm').textContent = it.title;
-        b.addEventListener('click', function () { openDrawer(false); prefetch(it.idx); flip.flip(it.idx); });
+        b.addEventListener('click', function () { openDrawer(false); prefetch(it.idx); bk.flipTo(it.idx); });
         li.appendChild(b); list.appendChild(li);
       });
       $('open-sections').classList.remove('hidden');

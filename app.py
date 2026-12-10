@@ -1750,7 +1750,7 @@ def _build_catalog_pdf(b2b):
     def _product_card(p, name_height=None):
         """Vertical product card: image panel on top, name, then CODE / CARTON
         spec row. Fixed row heights keep every card the same size for a clean grid."""
-        code = p.get('sku') or '—'
+        code = (p.get('article') or '').strip() or (p.get('sku') or '').strip() or '—'
         if p.get('carton_qty'):
             carton = f'{int(p["carton_qty"])} {p.get("unit") or "pcs"}/ctn'
         else:
