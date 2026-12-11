@@ -2014,7 +2014,7 @@ def catalog_manage():
             flash('Catalog updated.', 'success')
             return redirect(url_for('product_catalog'))
         rows = db.execute(
-            "SELECT id, name, sku, barcode, photo, category, COALESCE(subcategory,'') AS subcategory, in_catalog "
+            "SELECT id, name, sku, article, barcode, photo, category, COALESCE(subcategory,'') AS subcategory, in_catalog "
             "FROM products"
         ).fetchall()
         cat_order_rows = db.execute("SELECT category, sort_order FROM catalog_category_order ORDER BY sort_order").fetchall()

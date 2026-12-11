@@ -28,7 +28,7 @@
       </div>
     </div>
     <div style="margin:14px 0 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-      <input type="text" id="filterInput" class="form-control" placeholder="Filter by name or SKU…"
+      <input type="text" id="filterInput" class="form-control" placeholder="Filter by name, article or SKU…"
         style="max-width:280px;flex:1;min-width:200px" oninput="applyFilters()">
       <select id="catFilter" class="form-control" style="max-width:200px" onchange="applyFilters()">
         <option value="">All categories</option>
@@ -81,7 +81,7 @@
         {% endif %}
         <div class="prod-list" data-cat="{{ cat }}" data-sub="{{ sub }}" style="padding:4px 0 4px 0">
           {% for p in prods %}
-          <div class="prod-row" data-cat="{{ cat }}" data-sub="{{ sub }}" data-pid="{{ p.id }}" data-barcode="{{ p.barcode or '' }}" data-sku-lc="{{ (p.sku or '')|lower }}" data-name-lc="{{ p.name|lower }}"
+          <div class="prod-row" data-cat="{{ cat }}" data-sub="{{ sub }}" data-pid="{{ p.id }}" data-barcode="{{ p.barcode or '' }}" data-sku-lc="{{ (p.sku or '')|lower }}" data-art-lc="{{ (p.article or '')|lower }}" data-name-lc="{{ p.name|lower }}"
             style="display:flex;align-items:center;gap:12px;padding:8px 16px 8px {% if sub %}32px{% else %}16px{% endif %};transition:background .12s"
             onmouseover="this.style.background='#fafafa'" onmouseout="this.style.background=''">
             <input type="hidden" name="prod_order[]" value="{{ p.id }}">
@@ -100,8 +100,11 @@
                 {% endif %}
               </div>
               <span style="flex:1;font-size:14px;color:#1e293b;font-weight:500">{{ p.name }}</span>
+              {% if p.article %}
+              <span title="Article" style="font-size:11px;color:#8a6510;background:#fdf3dc;border-radius:4px;padding:2px 7px;flex-shrink:0;font-weight:600">Art. {{ p.article }}</span>
+              {% endif %}
               {% if p.sku %}
-              <span style="font-size:11px;color:#94a3b8;background:#f0f2f5;border-radius:4px;padding:2px 7px;flex-shrink:0">{{ p.sku }}</span>
+              <span title="SKU" style="font-size:11px;color:#94a3b8;background:#f0f2f5;border-radius:4px;padding:2px 7px;flex-shrink:0">{{ p.sku }}</span>
               {% endif %}
             </label>
           </div>
@@ -174,7 +177,7 @@ function applyFilters() {
   const cat = document.getElementById('catFilter')?.value || '';
   document.querySelectorAll('.prod-row').forEach(row => {
     const name = row.dataset.nameLc || '';
-    const sku  = row.dataset.skuLc || '';
+    const sku  = (row.dataset.skuLc || '') + ' ' + (row.dataset.artLc || '');
     const rowCat = row.dataset.cat || '';
     const textMatch = !q || name.includes(q) || sku.includes(q);
     const catMatch  = !cat || rowCat === cat;
@@ -208,7 +211,7 @@ function handleBarcodeScan(code) {
   if (!code) return;
   // Try to find a product row whose barcode matches exactly first, then partial
   let row = [...document.querySelectorAll('.prod-row')].find(r => (r.dataset.barcode || '') === code);
-  if (!row) row = [...document.querySelectorAll('.prod-row')].find(r => (r.dataset.skuLc || '') === code.toLowerCase());
+  if (!row) row = [...document.querySelectorAll('.prod-row')].find(r => (r.dataset.skuLc || '') === code.toLowerCase() || (r.dataset.artLc || '') === code.toLowerCase());
   if (!row) {
     status.textContent = `No product found for "${code}"`;
     status.style.color = '#dc2626';
