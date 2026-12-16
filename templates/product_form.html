@@ -3,7 +3,7 @@
 {% block page_title %}{{ 'Edit' if product else 'Add' }} Product{% endblock %}
 {% block topbar_actions %}<a href="{{ next_url or url_for('products') }}" class="back-link">← Back</a>{% endblock %}
 {% block content %}
-<style>.form-row.codes-row{grid-template-columns:1fr 1fr 1fr}@media(max-width:768px){.form-row.codes-row{grid-template-columns:1fr}}</style>
+<style>.form-row.codes-row{grid-template-columns:1fr 1fr 1fr}@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px){.form-row.codes-row{grid-template-columns:1fr}}</style>
 <form method="post" class="form-card" enctype="multipart/form-data">
   <input type="hidden" name="next" value="{{ next_url or '' }}">
   <div class="form-row codes-row">

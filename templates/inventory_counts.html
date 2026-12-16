@@ -4,7 +4,7 @@
 {% block topbar_actions %}<a href="{{ url_for('add_inventory_count') }}" class="btn btn-primary">+ New Count</a>{% endblock %}
 {% block content %}
 <style>
-@media(max-width:768px){
+@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px){
   .ic-kpi{grid-template-columns:repeat(2,1fr)!important}
   .ic-desk-wrap{display:none!important}
   .ic-mob-list{display:block!important}

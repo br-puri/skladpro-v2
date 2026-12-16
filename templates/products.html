@@ -51,7 +51,7 @@
 .mob-stock-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
 
 @media (max-width: 900px) { .pstat-grid { grid-template-columns: repeat(3, 1fr); } .pstat-hero { grid-column: span 3; } }
-@media (max-width: 768px) {
+@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   .pstat-grid { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; } .pstat-hero { grid-column: span 2; }
   .pstat { padding: 9px 12px; border-radius: 10px; }
   .pstat-l { font-size: 9.5px; }

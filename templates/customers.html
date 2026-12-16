@@ -4,7 +4,7 @@
 {% block topbar_actions %}<a href="{{ url_for('add_customer', type=ctype) if ctype else url_for('add_customer') }}" class="btn btn-primary">+ Add {{ 'Supplier' if ctype=='supplier' else 'Customer' if ctype=='customer' else 'Contact' }}</a>{% endblock %}
 {% block content %}
 <style>
-@media(max-width:768px){
+@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px){
   .cu-kpi{grid-template-columns:repeat(2,1fr)!important}
   .cu-desk-wrap{display:none!important}
   .cu-mob-list{display:block!important}

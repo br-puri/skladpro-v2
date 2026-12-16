@@ -4,7 +4,7 @@
 {% block topbar_actions %}<a href="{{ url_for('add_supplier_order') }}" class="btn btn-primary">+ New Order</a>{% endblock %}
 {% block content %}
 <style>
-@media(max-width:768px){
+@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px){
   .so-kpi{grid-template-columns:repeat(2,1fr)!important}
   .so-desk-wrap{display:none!important}
   .so-mob-list{display:block!important}

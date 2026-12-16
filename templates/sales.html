@@ -7,7 +7,7 @@
 {% endblock %}
 {% block content %}
 <style>
-@media(max-width:768px){
+@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px){
   .sl-kpi{grid-template-columns:repeat(2,1fr)!important}
   .sl-kpi>div:nth-child(3){display:none!important}
   .sl-desk-wrap{display:none!important}
@@ -23,6 +23,12 @@
   .sl-filter-bar>.btn{grid-column:span 2;justify-content:center;text-align:center}
   .sl-card{padding:10px 14px!important;margin-bottom:8px!important}
   .sl-card-row2{margin-top:4px!important}
+}
+@media (hover: none) and (pointer: coarse) and (max-height: 500px){
+  .sl-filter-bar{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .sl-filter-bar>.search-input-wrap{grid-column:span 6}
+  .sl-filter-bar>span{grid-column:span 5}
+  .sl-filter-bar>.btn{grid-column:span 2}
 }
 .sl-mob-list{display:none}
 .sl-card{display:block;background:#fff;border:1px solid #eaecf0;border-radius:10px;padding:14px 16px;margin-bottom:10px;text-decoration:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -253,7 +259,7 @@ document.addEventListener('click', function(e) {
 // Focus the search on desktop, like the POS (skipped on phones so the keyboard doesn't pop up)
 (function () {
   var q = document.getElementById('sales-q');
-  if (q && window.matchMedia('(min-width: 769px)').matches) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+  if (q && !window.matchMedia('(max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px)').matches) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
 })();
 </script>
 {% endblock %}

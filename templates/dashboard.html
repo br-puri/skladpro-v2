@@ -76,7 +76,7 @@
   .kc-hero {border-color:#20324a}
   @media(max-width:1200px) {.dash-shortcuts {grid-template-columns:repeat(2,minmax(0,1fr))}.dash-shortcuts a:nth-child(-n+2){border-bottom:1px solid #edf0f4}}
   @media(max-width:600px) {.dash-welcome{align-items:flex-start;flex-direction:column}.dash-hi{font-size:26px}.dash-section-title>span{display:none}.dash-shortcuts a{padding:14px 10px;gap:8px}.shortcut-arrow{display:none}.dash-shortcuts small{line-height:1.4}.kpis{gap:12px}.kc{padding:18px}.dash .panel-pad{padding:18px}.dash .tbl-head,.dash .tbl-row{grid-template-columns:1fr auto}.dash .tbl-head span:nth-child(3),.dash .tbl-row>*:nth-child(3){display:block}.dash .tbl-head span:nth-child(4),.dash .tbl-row>*:nth-child(4){display:none}}
-  @media(max-width:600px){
+  @media(max-width:600px),(hover: none) and (pointer: coarse) and (max-height: 500px){
     .dash-welcome{margin:0 0 14px;gap:10px}
     .dash-eyebrow{font-size:9px;letter-spacing:1.5px;margin-bottom:4px}
     .dash-hi{font-size:20px;margin-bottom:2px}
@@ -102,7 +102,15 @@
     .dash .tbl-row{min-height:0;padding:10px 14px}
     .dash .tbl-head{padding:8px 14px}
     .dash-trend{display:none}
+    /* Recent invoices: company under the invoice number, amount + status on the right */
+    .dash .tbl-head,.dash .tbl-row{grid-template-columns:minmax(0,1fr) auto auto!important;gap:10px}
+    .dash .tbl-head span:nth-child(2),.dash .tbl-row>*:nth-child(2){display:none!important}
+    .dash .tbl-head span:nth-child(4),.dash .tbl-row>*:nth-child(4){display:block!important}
+    .dash .tbl-row .pill{font-size:10.5px;padding:3px 8px}
+    .dash-co{display:block!important}
   }
+  @media (hover: none) and (pointer: coarse) and (max-height: 500px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.dash-welcome{flex-direction:row;align-items:center}}
+  .dash-co{display:none;font-size:11.5px;color:#64748b;font-weight:500;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media(prefers-reduced-motion:reduce){.dash a.kc{transition:none}.dash a.kc:hover{transform:none}}
 </style>
 
@@ -235,7 +243,7 @@
       <div class="tbl-head"><span>Invoice</span><span>Customer</span><span style="text-align:right">Amount</span><span style="text-align:right">Status</span></div>
       {% for s in recent_sales %}
       <a class="tbl-row" href="{{ url_for('view_sale', sid=s['id']) }}">
-        <span class="mono" style="font-weight:700;color:var(--accent)">{{ s['num'] }}</span>
+        <span class="dash-inv" style="min-width:0"><span class="mono" style="font-weight:700;color:var(--accent)">{{ s['num'] }}</span>{% if s['customer'] %}<small class="dash-co">{{ s['customer'] }}</small>{% endif %}</span>
         <span style="color:#46536a;font-weight:500;overflow-wrap:anywhere;line-height:1.45">{{ s['customer'] or '—' }}</span>
         <span class="mono" style="text-align:right;font-weight:700;color:#16233a">£{{ "{:,.2f}".format(s['total'] or 0) }}</span>
         <span style="text-align:right">

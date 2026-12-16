@@ -110,7 +110,7 @@ html.sidebar-collapsed-init .sidebar .logo {padding:18px 9px;gap:0;justify-conte
 html.sidebar-collapsed-init .sidebar .sidebar-toggle {padding:10px 7px}
 html.sidebar-collapsed-init .sidebar .sidebar-toggle-btn {padding:8px 0;gap:0}
 html.sidebar-collapsed-init .main { margin-left: 52px; }
-@media (max-width: 768px) {
+@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   /* On mobile the sidebar is off-canvas by default regardless of this state — don't apply desktop collapse styles */
   html.sidebar-collapsed-init .sidebar { width: 260px; transform: translateX(-100%) !important; }
   html.sidebar-collapsed-init .main { margin-left: 0; }
@@ -229,7 +229,7 @@ input[type=checkbox].bulk-cb, input[type=checkbox]#select-all { width: 15px; hei
 }
 #mob-search-bar { display: none; }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   .sidebar {
     transform: translateX(-100%) !important;
     transition: transform .25s ease !important;
@@ -357,6 +357,23 @@ input[type=checkbox].bulk-cb, input[type=checkbox]#select-all { width: 15px; hei
 }
 #mob-tabbar a.tab-active, #mob-tabbar button.tab-active { color: #1a6ef5; }
 #mob-tabbar a svg, #mob-tabbar button svg { flex-shrink: 0; }
+
+/* Phone turned sideways: the screen is short, so keep the bars slim and give the room to content */
+@media (hover: none) and (pointer: coarse) and (max-height: 500px) {
+  .topbar { height: 42px; padding: 0 16px; }
+  .topbar h1 { font-size: 14px; }
+  .topbar-actions .btn { padding: 4px 10px; }
+  #mob-menu-btn, #mob-search-btn { width: 32px !important; height: 32px !important; }
+  #mob-tabbar { height: 40px; box-shadow: none; }
+  #mob-tabbar a, #mob-tabbar button { flex-direction: row; gap: 7px; font-size: 11.5px; padding: 0 6px; }
+  #mob-tabbar a svg, #mob-tabbar button svg { width: 18px; height: 18px; }
+  .content { padding: 10px 16px 54px; }
+  .metrics { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  /* Card lists use the width: two cards per row */
+  .main [class*="-mob-list"], .main .mob-prod-list { display: grid !important; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; align-items: start; }
+  .main [class*="-mob-list"] > *, .main .mob-prod-list > * { margin: 0 !important; min-width: 0; }
+  .main [class*="-mob-list"] > :only-child, .main .mob-prod-list > :only-child { grid-column: 1 / -1; }
+}
 </style>
 <script>
 function initBulk(submitUrl, confirmMsg) {
@@ -937,7 +954,7 @@ function closeMobMenu() {
 (function () {
   var tb = document.querySelector('.topbar');
   if (!tb) return;
-  var mq = window.matchMedia('(max-width: 768px)');
+  var mq = window.matchMedia('(max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px)');
   function fit() {
     tb.classList.remove('tb-wrap');
     if (mq.matches) {
