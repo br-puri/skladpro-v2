@@ -52,7 +52,7 @@
   <div class="card-header"><span class="card-title">Interaction History</span></div>
   <table><thead><tr><th>Date</th><th>Type</th><th>Description</th></tr></thead><tbody>
   {% for h in history %}
-  <tr><td>{{ h['event_date'] }}</td><td><span class="badge badge-neutral">{{ h['event_type'] }}</span></td><td>{{ h['desc'] }}</td></tr>
+  <tr><td>{{ h['event_date']|dmy }}</td><td><span class="badge badge-neutral">{{ h['event_type'] }}</span></td><td>{{ h['desc'] }}</td></tr>
   {% endfor %}
   </tbody></table>
 </div>{% endif %}
@@ -63,7 +63,7 @@
   <table><thead><tr><th>Doc</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody>
   {% for s in sales %}
   <tr><td><a href="{{ url_for('view_sale', sid=s['id']) }}" class="mono" style="color:#1a6ef5;text-decoration:none">{{ s['num'] }}</a></td>
-  <td>{{ s['doc_date'] }}</td><td>£{{ "{:,.0f}".format(s['total']) }}</td>
+  <td>{{ s['doc_date']|dmy }}</td><td>£{{ "{:,.0f}".format(s['total']) }}</td>
   <td><span class="badge badge-{{ 'success' if s['status']=='completed' else 'danger' if s['status']=='cancelled' else 'warning' }}">{{ s['status'] }}</span></td></tr>
   {% endfor %}
   </tbody></table>
@@ -75,7 +75,7 @@
   <table><thead><tr><th>Doc</th><th>Date</th><th>Total</th><th>Status</th></tr></thead><tbody>
   {% for p in purchases %}
   <tr><td><a href="{{ url_for('view_purchase', pid=p['id']) }}" class="mono" style="color:#1a6ef5;text-decoration:none">{{ p['num'] }}</a></td>
-  <td>{{ p['doc_date'] }}</td><td>£{{ "{:,.0f}".format(p['total']) }}</td>
+  <td>{{ p['doc_date']|dmy }}</td><td>£{{ "{:,.0f}".format(p['total']) }}</td>
   <td><span class="badge badge-success">{{ p['status'] }}</span></td></tr>
   {% endfor %}
   </tbody></table>

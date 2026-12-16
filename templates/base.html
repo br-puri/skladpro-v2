@@ -92,7 +92,7 @@ body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; back
 @media(prefers-reduced-motion:reduce){.sidebar,.sidebar *{transition:none!important}}
 
 /* ── Main ── */
-.main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; transition: margin-left 0.22s ease; }
+.main { margin-left: 220px; flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; transition: margin-left 0.22s ease; }
 .main.sidebar-collapsed { margin-left: 52px; }
 
 /* First-paint equivalents of the .collapsed rules above, driven by the early
@@ -235,7 +235,7 @@ input[type=checkbox].bulk-cb, input[type=checkbox]#select-all { width: 15px; hei
     transition: transform .25s ease !important;
     width: 260px !important;
     z-index: 200;
-    box-shadow: 4px 0 24px rgba(0,0,0,.3);
+    box-shadow: none;
   }
   .sidebar.collapsed .logo {padding:22px 18px 20px;gap:10px;justify-content:flex-start}
   .sidebar.collapsed .nav-item {justify-content:flex-start;gap:11px;padding:10px 12px;margin:2px 10px}
@@ -243,6 +243,7 @@ input[type=checkbox].bulk-cb, input[type=checkbox]#select-all { width: 15px; hei
   .sidebar.collapsed .nav-item:hover::after {display:none}
   .sidebar.mob-open {
     transform: translateX(0) !important;
+    box-shadow: 4px 0 24px rgba(0,0,0,.3);
   }
   .sidebar .logo-text,
   .sidebar .nav-text,
@@ -260,11 +261,21 @@ input[type=checkbox].bulk-cb, input[type=checkbox]#select-all { width: 15px; hei
   .topbar-user-info { display: none !important; }
   .topbar-actions { gap: 4px; }
   .topbar-actions .btn { padding: 6px 10px; font-size: 12px; }
+  .topbar-actions > * { white-space: nowrap; flex-shrink: 0; }
+  .topbar h1 { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 1 !important; }
+  .topbar.tb-wrap { flex-wrap: wrap; height: auto; row-gap: 0; padding-top: 6px; }
+  .topbar.tb-wrap h1 { flex: 1 1 auto; }
+  .topbar.tb-wrap .topbar-actions {
+    order: 5; flex: 1 0 100% !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    padding: 6px 0 8px; gap: 6px !important; flex-wrap: nowrap;
+  }
+  .topbar.tb-wrap .topbar-actions::-webkit-scrollbar { display: none; }
+  .topbar.tb-wrap .topbar-actions:empty { display: none; }
   .topbar-actions .back-link { padding: 6px 10px; font-size: 12px; }
 
   /* Mobile search bar */
   #mob-search-bar {
-    position: fixed; top: 52px; left: 0; right: 0; z-index: 99;
+    position: fixed; top: var(--tb-h, 52px); left: 0; right: 0; z-index: 99;
     background: #fff; border-bottom: 1px solid #e2e8f0;
     padding: 10px 14px; box-shadow: 0 4px 12px rgba(0,0,0,.08);
   }
@@ -275,7 +286,7 @@ input[type=checkbox].bulk-cb, input[type=checkbox]#select-all { width: 15px; hei
   }
 
   /* Content */
-  .content { padding: 14px; padding-bottom: 80px; }
+  .content { padding: 12px; padding-bottom: 80px; }
 
   /* Tables */
   .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
@@ -284,13 +295,17 @@ input[type=checkbox].bulk-cb, input[type=checkbox]#select-all { width: 15px; hei
   /* Forms */
   .two-col, .form-row { grid-template-columns: 1fr; }
   .form-card { padding: 16px; }
-  .metrics { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
-  .metric { padding: 12px 14px; }
-  .metric-value { font-size: 20px; }
+  .metrics { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .metric { padding: 9px 12px; }
+  .metric-label { font-size: 9.5px; margin-bottom: 2px; }
+  .metric-value { font-size: 18px; }
+  .metric-sub { font-size: 10.5px; margin-top: 2px; }
 
   /* Cards */
-  .card { margin-bottom: 14px; border-radius: 10px; }
-  .card-header { padding: 11px 14px; }
+  .card { margin-bottom: 12px; border-radius: 10px; }
+  .card-header { padding: 10px 14px; }
+  .card-body { padding: 12px 14px; }
+  .form-card { padding: 14px; }
 
   .mob-hide { display: none !important; }
 
@@ -301,8 +316,8 @@ input[type=checkbox].bulk-cb, input[type=checkbox]#select-all { width: 15px; hei
   .search-wrap { padding: 10px 14px; gap: 6px; }
   .search-input { max-width: 100%; }
 
-  div[style*="grid-template-columns:1fr 1fr"] { grid-template-columns: 1fr !important; }
-  div[style*="grid-template-columns:1fr 340px"] { grid-template-columns: 1fr !important; }
+  div[style*="grid-template-columns:1fr 1fr"] { grid-template-columns: minmax(0,1fr) !important; }
+  div[style*="grid-template-columns:1fr 340px"] { grid-template-columns: minmax(0,1fr) !important; }
 
   /* Bottom tab bar */
   #mob-tabbar { display: flex !important; }
@@ -640,12 +655,6 @@ function initBulk(submitUrl, confirmMsg) {
     <div class="topbar-actions" style="flex-shrink:0;display:flex;align-items:center;gap:8px">
       {% block topbar_actions %}{% endblock %}
 
-      <!-- Mobile search icon -->
-      <button id="mob-search-btn" onclick="toggleMobSearch()" style="display:none;background:none;border:1px solid #e2e8f0;cursor:pointer;padding:7px;color:#374151;flex-shrink:0;align-items:center;justify-content:center;border-radius:8px;background:#fff">
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
-          <circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/>
-        </svg>
-      </button>
 
       <div class="topbar-user-info" style="display:flex;align-items:center;gap:10px;margin-left:12px;padding-left:12px;border-left:1px solid #eaecf0">
         {% set uname = session.get('username','?') %}
@@ -665,6 +674,12 @@ function initBulk(submitUrl, confirmMsg) {
         </a>
       </div>
     </div>
+      <!-- Mobile search icon (outside .topbar-actions so it stays on the first row) -->
+      <button id="mob-search-btn" onclick="toggleMobSearch()" style="display:none;background:none;border:1px solid #e2e8f0;cursor:pointer;padding:7px;color:#374151;flex-shrink:0;align-items:center;justify-content:center;border-radius:8px;background:#fff">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/>
+        </svg>
+      </button>
   </div>
   <div class="content">
     {% with messages = get_flashed_messages(with_categories=True) %}
@@ -918,6 +933,29 @@ function closeMobMenu() {
   document.getElementById('mobOverlay').style.display = 'none';
 }
 
+// Phone top bar: if the page's buttons don't fit beside the title, give them their own row
+(function () {
+  var tb = document.querySelector('.topbar');
+  if (!tb) return;
+  var mq = window.matchMedia('(max-width: 768px)');
+  function fit() {
+    tb.classList.remove('tb-wrap');
+    if (mq.matches) {
+      var acts = tb.querySelector('.topbar-actions');
+      var h1 = tb.querySelector('h1');
+      var need = 0;
+      [].forEach.call(tb.children, function (c) { if (c.offsetParent !== null && c !== h1) need += c.getBoundingClientRect().width; });
+      var title = h1 ? Math.min(h1.scrollWidth, 120) : 0;
+      var shown = acts ? [].filter.call(acts.children, function (c) { return c.offsetParent !== null; }).length : 0;
+      if (shown && need + title + 40 > tb.clientWidth) tb.classList.add('tb-wrap');
+    }
+    document.documentElement.style.setProperty('--tb-h', tb.offsetHeight + 'px');
+  }
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+})();
+
 // Mobile search toggle
 function toggleMobSearch() {
   const bar = document.getElementById('mob-search-bar');
@@ -1059,7 +1097,7 @@ if ('serviceWorker' in navigator) {
   var money = function (v) { return '£' + Number(v || 0).toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
   var num = function (v) { return Number(v || 0).toLocaleString('en-GB', {maximumFractionDigits: 3}); };
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
-  var fdate = function (d) { if (!d) return '—'; var x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'}); };
+  var fdate = function (d) { if (!d) return '—'; var x = new Date(d + 'T00:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: '2-digit'}); };
 
   var back = null, prevFocus = null;
   function close() { if (back) { back.remove(); back = null; if (prevFocus && prevFocus.focus) prevFocus.focus(); } }

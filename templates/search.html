@@ -86,7 +86,7 @@
         {% for s in results.sales %}
         <tr>
           <td class="mono">{{ s['num'] }}</td>
-          <td>{{ s['doc_date'] }}</td>
+          <td>{{ s['doc_date']|dmy }}</td>
           <td>{{ s['contact_name'] or '—' }}</td>
           <td><span class="badge {% if s['status']=='applied' %}badge-success{% elif s['status']=='draft' %}badge-warning{% else %}badge-neutral{% endif %}">{{ s['status'] }}</span></td>
           <td style="text-align:right;font-weight:600">£{{ "{:,.2f}".format(s['total']) }}</td>
@@ -113,7 +113,7 @@
         {% for p in results.purchases %}
         <tr>
           <td class="mono">{{ p['num'] }}</td>
-          <td>{{ p['doc_date'] }}</td>
+          <td>{{ p['doc_date']|dmy }}</td>
           <td>{{ p['contact_name'] or '—' }}</td>
           <td><span class="badge {% if p['status']=='applied' %}badge-success{% elif p['status']=='draft' %}badge-warning{% else %}badge-neutral{% endif %}">{{ p['status'] }}</span></td>
           <td style="text-align:right;font-weight:600">£{{ "{:,.2f}".format(p['total']) }}</td>
@@ -140,7 +140,7 @@
         {% for q2 in results.quotes %}
         <tr>
           <td class="mono">{{ q2['num'] }}</td>
-          <td>{{ q2['doc_date'] }}</td>
+          <td>{{ q2['doc_date']|dmy }}</td>
           <td>{{ q2['contact_name'] or '—' }}</td>
           <td><span class="badge badge-neutral">{{ q2['status'] }}</span></td>
           <td style="text-align:right;font-weight:600">£{{ "{:,.2f}".format(q2['total']) }}</td>
@@ -167,7 +167,7 @@
         {% for cn in results.credit_notes %}
         <tr>
           <td class="mono">{{ cn['num'] }}</td>
-          <td>{{ cn['doc_date'] }}</td>
+          <td>{{ cn['doc_date']|dmy }}</td>
           <td>{{ cn['contact_name'] or '—' }}</td>
           <td><span class="badge {% if cn['status']=='applied' %}badge-success{% else %}badge-warning{% endif %}">{{ cn['status'] }}</span></td>
           <td style="text-align:right;font-weight:600">£{{ "{:,.2f}".format(cn['total']) }}</td>
@@ -194,7 +194,7 @@
         {% for dn in results.debit_notes %}
         <tr>
           <td class="mono">{{ dn['num'] }}</td>
-          <td>{{ dn['doc_date'] }}</td>
+          <td>{{ dn['doc_date']|dmy }}</td>
           <td>{{ dn['supplier'] or '—' }}</td>
           <td><span class="badge {% if dn['status']=='applied' %}badge-success{% else %}badge-warning{% endif %}">{{ dn['status'] }}</span></td>
           <td style="text-align:right;font-weight:600">£{{ "{:,.2f}".format(dn['total']) }}</td>
@@ -221,7 +221,7 @@
         {% for w in results.writeoffs %}
         <tr>
           <td class="mono">{{ w['num'] }}</td>
-          <td>{{ w['doc_date'] }}</td>
+          <td>{{ w['doc_date']|dmy }}</td>
           <td>{{ w['wh_name'] or '—' }}</td>
           <td style="color:#64748b">{{ w['reason'] or '—' }}</td>
           <td><a href="{{ url_for('view_writeoff', wid=w['id']) }}" class="btn btn-sm">View</a></td>
@@ -246,7 +246,7 @@
       <tbody>
         {% for t in results.transactions %}
         <tr>
-          <td>{{ t['doc_date'] }}</td>
+          <td>{{ t['doc_date']|dmy }}</td>
           <td><span class="badge badge-neutral">{{ t['type'] }}</span></td>
           <td>{{ t['contact_name'] or '—' }}</td>
           <td style="color:#64748b;font-size:12px">{{ t['notes'] or '—' }}</td>

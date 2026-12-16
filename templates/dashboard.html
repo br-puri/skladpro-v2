@@ -76,6 +76,33 @@
   .kc-hero {border-color:#20324a}
   @media(max-width:1200px) {.dash-shortcuts {grid-template-columns:repeat(2,minmax(0,1fr))}.dash-shortcuts a:nth-child(-n+2){border-bottom:1px solid #edf0f4}}
   @media(max-width:600px) {.dash-welcome{align-items:flex-start;flex-direction:column}.dash-hi{font-size:26px}.dash-section-title>span{display:none}.dash-shortcuts a{padding:14px 10px;gap:8px}.shortcut-arrow{display:none}.dash-shortcuts small{line-height:1.4}.kpis{gap:12px}.kc{padding:18px}.dash .panel-pad{padding:18px}.dash .tbl-head,.dash .tbl-row{grid-template-columns:1fr auto}.dash .tbl-head span:nth-child(3),.dash .tbl-row>*:nth-child(3){display:block}.dash .tbl-head span:nth-child(4),.dash .tbl-row>*:nth-child(4){display:none}}
+  @media(max-width:600px){
+    .dash-welcome{margin:0 0 14px;gap:10px}
+    .dash-eyebrow{font-size:9px;letter-spacing:1.5px;margin-bottom:4px}
+    .dash-hi{font-size:20px;margin-bottom:2px}
+    .dash-sub{font-size:12px;margin-top:0}
+    .dash-catalogue{padding:7px 12px;font-size:12px;gap:10px;border-radius:8px}
+    .dash-shortcuts a{padding:10px 10px;gap:8px}
+    .dash-shortcuts strong{font-size:12.5px}
+    .dash-shortcuts small{display:none}
+    .shortcut-icon{width:28px;height:28px;font-size:16px;border-radius:8px}
+    .kpis{grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+    .kc{padding:12px 13px;border-radius:12px}
+    .kc-label{font-size:9.5px;letter-spacing:.04em}
+    .kc-val{font-size:19px;margin:6px 0 3px}
+    .kc-hero .kc-val{font-size:22px}
+    .kc-ic{width:24px;height:24px;border-radius:7px}
+    .kc-ic svg{width:13px;height:13px}
+    .kc-sub{font-size:10.5px;line-height:1.3}
+    #heroSpark{height:24px}
+    .dash .panel-pad{padding:14px}
+    .panel-h{font-size:14.5px}
+    .dash-section-title{margin:18px 0 10px}
+    .dash-section-title h3{font-size:15px}
+    .dash .tbl-row{min-height:0;padding:10px 14px}
+    .dash .tbl-head{padding:8px 14px}
+    .dash-trend{display:none}
+  }
   @media(prefers-reduced-motion:reduce){.dash a.kc{transition:none}.dash a.kc:hover{transform:none}}
 </style>
 
@@ -152,7 +179,7 @@
   <div class="dash-section-title"><h3>Performance</h3><span>Sales activity and order progress</span></div>
   <!-- Middle: trend + donut -->
   <div class="dash-mid">
-    <div class="panel panel-pad">
+    <div class="panel panel-pad dash-trend">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
         <div>
           <div class="panel-h">Sales trend</div>

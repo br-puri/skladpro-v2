@@ -39,7 +39,7 @@
     </div>
     <div class="wo-row">
       <span style="font-size:12px;color:#94a3b8">{{ w['wh_name'] or '—' }}</span>
-      <span style="font-size:12px;color:#64748b">{{ w['doc_date'] }}</span>
+      <span style="font-size:12px;color:#64748b">{{ w['doc_date']|dmy }}</span>
     </div>
     {% if w['reason'] %}
     <div class="wo-row" style="margin-top:2px">
@@ -81,7 +81,7 @@
           {{ w['num'] }}
         </a>
       </td>
-      <td style="padding:13px 16px;color:#64748b;white-space:nowrap">{{ w['doc_date'] }}</td>
+      <td style="padding:13px 16px;color:#64748b;white-space:nowrap">{{ w['doc_date']|dmy }}</td>
       <td style="padding:13px 16px;color:#64748b">{{ w['wh_name'] or '—' }}</td>
       <td style="padding:13px 16px;color:#1a1a1a;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
         {{ w['reason'] or '—' }}

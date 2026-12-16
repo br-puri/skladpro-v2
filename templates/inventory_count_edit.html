@@ -4,7 +4,7 @@
 {% block topbar_actions %}<a href="{{ url_for('inventory_counts') }}" class="back-link">← Back</a>{% endblock %}
 {% block content %}
 <div style="margin-bottom:14px;font-size:13px;color:#666">
-  Warehouse: <strong>{{ count['wh_name'] }}</strong> &nbsp;·&nbsp; Date: <strong>{{ count['doc_date'] }}</strong>
+  Warehouse: <strong>{{ count['wh_name'] }}</strong> &nbsp;·&nbsp; Date: <strong>{{ count['doc_date']|dmy }}</strong>
   &nbsp;·&nbsp; Status: <span class="badge badge-{{ 'success' if count['status']=='applied' else 'warning' }}">{{ count['status'] }}</span>
 </div>
 <form method="post">

@@ -22,7 +22,7 @@
 
   <div class="receipt-meta">
     <div><span>Receipt</span><span>{{ sale['num'] }}</span></div>
-    <div><span>Date</span><span>{{ sale['doc_date'] }}</span></div>
+    <div><span>Date</span><span>{{ sale['doc_date']|dmy }}</span></div>
     <div><span>Customer</span><span>{{ sale['customer'] }}</span></div>
   </div>
 

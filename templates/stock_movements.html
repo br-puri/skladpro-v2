@@ -66,7 +66,7 @@
     {% for m in movements %}
     <tr style="border-bottom:1px solid #f0f2f5;transition:background .1s"
         onmouseover="this.style.background='#fafafa'" onmouseout="this.style.background=''">
-      <td style="padding:12px 20px;color:#64748b;white-space:nowrap">{{ m['doc_date'] }}</td>
+      <td style="padding:12px 20px;color:#64748b;white-space:nowrap">{{ m['doc_date']|dmy }}</td>
       <td style="padding:12px 16px">
         <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;
           {% if m['doc_type'] in ('Purchase','Transfer (in)','Credit Note') %}background:#dcfce7;color:#16a34a

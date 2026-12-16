@@ -329,7 +329,7 @@
         <a href="{{ url_for('warehouses') }}"><span class="qi">⌂</span><span><strong>Warehouses</strong><small>Stock locations</small></span></a>
         <a href="{{ url_for('discounts') }}"><span class="qi">%</span><span><strong>Discounts</strong><small>Preset invoice discounts</small></span></a>
         <form method="POST" action="{{ url_for('admin_send_reminders') }}" onsubmit="return confirm('Email payment reminders now to every customer with an invoice unpaid for 7+ days?')" style="display:contents">
-          <button type="submit" class="qa-item"><span class="qi">✉︎</span><span><strong>Send reminders now</strong><small>{% if health.reminder_last_run %}Last run {{ health.reminder_last_run[:16] }}{% else %}Overdue invoices (7+ days){% endif %}</small></span></button>
+          <button type="submit" class="qa-item"><span class="qi">✉︎</span><span><strong>Send reminders now</strong><small>{% if health.reminder_last_run %}Last run {{ health.reminder_last_run|dmy(True) }}{% else %}Overdue invoices (7+ days){% endif %}</small></span></button>
         </form>
         <div class="qa-test">
           <input type="email" id="testTo" class="form-control" placeholder="Send a test email to…" aria-label="Test email recipient">

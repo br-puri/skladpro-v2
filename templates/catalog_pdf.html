@@ -89,7 +89,7 @@ body { font-family: Arial, Helvetica, sans-serif; color: #1e293b; font-size: 11p
   <div>
     <div class="cover-badge">Catalogue</div>
     <div class="cover-title">Product Catalogue</div>
-    <div class="cover-sub">{{ now.strftime('%d %B %Y') }} &nbsp;·&nbsp; GBP (£) &nbsp;·&nbsp; All prices subject to confirmation</div>
+    <div class="cover-sub">{{ now.strftime('%d/%m/%y') }} &nbsp;·&nbsp; GBP (£) &nbsp;·&nbsp; All prices subject to confirmation</div>
   </div>
   <div class="cover-stats">
     <div><div class="cover-stat-val">{{ total_products }}</div><div class="cover-stat-lbl">Products</div></div>
@@ -165,7 +165,7 @@ body { font-family: Arial, Helvetica, sans-serif; color: #1e293b; font-size: 11p
 
 <div class="footer">
   <span>{{ co.get('co_company', '') }}{% if co.get('co_vat') %} · VAT {{ co['co_vat'] }}{% endif %}</span>
-  <span>Generated {{ now.strftime('%d %B %Y') }} · Prices subject to change without notice</span>
+  <span>Generated {{ now.strftime('%d/%m/%y') }} · Prices subject to change without notice</span>
 </div>
 
 </body>

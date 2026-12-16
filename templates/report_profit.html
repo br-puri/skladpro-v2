@@ -65,7 +65,7 @@
         <div class="pr-bar"><span style="width:{{ (r.profit|abs / peak * 100)|round }}%;background:{{ '#16a34a' if r.profit >= 0 else '#dc2626' }}"></span></div></td>
       <td class="n">{{ "{:,.0f}".format(r.n) }}</td>
     {% else %}
-      <td>{{ r.doc_date }}</td><td><a href="{{ url_for('view_sale', sid=r.sid) }}" class="mono" style="color:#315b83;text-decoration:none">{{ r.label }}</a></td><td>{{ r.customer }}</td>
+      <td>{{ r.doc_date|dmy }}</td><td><a href="{{ url_for('view_sale', sid=r.sid) }}" class="mono" style="color:#315b83;text-decoration:none">{{ r.label }}</a></td><td>{{ r.customer }}</td>
     {% endif %}
     <td class="n">£{{ "{:,.2f}".format(r.revenue) }}</td>
     <td class="n" style="color:#888">£{{ "{:,.2f}".format(r.cost) }}</td>

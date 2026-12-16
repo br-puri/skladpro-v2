@@ -35,7 +35,7 @@
     <div class="lk-head">
       <div>
         <div class="lk-amt" style="color:{{ '#16a34a' if t['type']=='income' else '#dc2626' }}">{{ '+' if t['type']=='income' else '−' }}£{{ "{:,.2f}".format(t['amount']) }}</div>
-        <div class="lk-meta">{{ t['doc_date'] }} · {{ (t['method'] or '')|capitalize }} · {{ t['desc'] or '—' }}{% if t['contact'] %} · <b>{{ t['contact'] }}</b>{% endif %}</div>
+        <div class="lk-meta">{{ t['doc_date']|dmy }} · {{ (t['method'] or '')|capitalize }} · {{ t['desc'] or '—' }}{% if t['contact'] %} · <b>{{ t['contact'] }}</b>{% endif %}</div>
       </div>
       {% if t['type'] == 'income' %}
       <div class="lk-pills">
@@ -87,7 +87,7 @@
           {% if not d.mine and not ns.sep and docs[0].mine %}{% set ns.sep = true %}<tr class="sep"><td colspan="5">Other customers</td></tr>{% endif %}
           <tr class="lk-doc {{ 'mine' if d.mine }}" data-q="{{ (d.num ~ ' ' ~ d.who)|lower }}">
             <td><a href="{{ url_for('view_sale', sid=d.id) }}" target="_blank" style="color:#315b83;font-weight:600;text-decoration:none">{{ d.num }}</a></td>
-            <td class="hide-m" style="color:#64748b">{{ d.doc_date }}</td>
+            <td class="hide-m" style="color:#64748b">{{ d.doc_date|dmy }}</td>
             <td>{{ d.who }}</td>
             <td class="n">£{{ "{:,.2f}".format(d.owed) }}</td>
             <td class="n"><input type="number" step="0.01" min="0" max="{{ '%.2f'|format(d.owed) }}" name="alloc_{{ d.id }}" class="form-control lk-in" data-owed="{{ '%.2f'|format(d.owed) }}" data-mine="{{ 1 if d.mine else 0 }}" placeholder="0.00" oninput="lkSum()"></td>
@@ -125,7 +125,7 @@
           <tr class="lk-doc {{ 'mine' if d.mine }}" data-q="{{ (d.num ~ ' ' ~ d.who)|lower }}">
             <td><input type="radio" name="purchase_num" value="{{ d.num }}" required></td>
             <td style="font-weight:600">{{ d.num }}</td>
-            <td class="hide-m" style="color:#64748b">{{ d.doc_date }}</td>
+            <td class="hide-m" style="color:#64748b">{{ d.doc_date|dmy }}</td>
             <td>{{ d.who }}</td>
             <td class="n">£{{ "{:,.2f}".format(d.owed) }}</td>
           </tr>

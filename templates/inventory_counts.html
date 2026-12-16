@@ -46,7 +46,7 @@
     </div>
     <div class="ic-row">
       <span style="font-size:14px;font-weight:500;color:#1a1a1a">{{ c['wh_name'] }}</span>
-      <span style="font-size:12px;color:#64748b">{{ c['doc_date'] }}</span>
+      <span style="font-size:12px;color:#64748b">{{ c['doc_date']|dmy }}</span>
     </div>
     {% if c['notes'] %}
     <div class="ic-row" style="margin-top:2px"><span style="font-size:12px;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c['notes'] }}</span></div>
@@ -85,7 +85,7 @@
           {{ c['num'] }}
         </span>
       </td>
-      <td style="padding:13px 16px;color:#64748b;white-space:nowrap">{{ c['doc_date'] }}</td>
+      <td style="padding:13px 16px;color:#64748b;white-space:nowrap">{{ c['doc_date']|dmy }}</td>
       <td style="padding:13px 16px;font-weight:500;color:#1a1a1a">{{ c['wh_name'] }}</td>
       <td style="padding:13px 16px">
         <span style="font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;

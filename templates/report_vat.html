@@ -49,7 +49,7 @@
   </div>
 
   <div class="vr-card">
-    <div class="vr-h"><div><h3>VAT return: {{ date_from }} to {{ date_to }}</h3>
+    <div class="vr-h"><div><h3>VAT return: {{ date_from|dmy }} to {{ date_to|dmy }}</h3>
       <small>The 9 boxes as they appear on HMRC's VAT return. Copy these figures into your MTD software or HMRC account.</small></div></div>
     <div class="vr-box"><span class="vr-n">1</span><div>VAT due on sales and other outputs<div class="vr-sub">VAT on invoices and on sales recorded in Finance without an invoice, minus credit notes{% if imp.pva %}, plus postponed import VAT{% endif %}</div></div><span class="vr-v">£{{ "{:,.2f}".format(boxes[1]) }}</span></div>
     <div class="vr-box"><span class="vr-n">2</span><div>VAT due on acquisitions from the EU<div class="vr-sub">Northern Ireland goods only, otherwise 0</div></div><span class="vr-v">£{{ "{:,.2f}".format(boxes[2]) }}</span></div>
@@ -89,7 +89,7 @@
       <summary>Sales recorded in Finance without an invoice ({{ fin_sales|length }}): £{{ "{:,.2f}".format(fin_sales|sum(attribute='gross')) }}, VAT £{{ "{:,.2f}".format(fin_sales|sum(attribute='vat')) }}</summary>
       <div class="vr-note" style="padding-top:0;color:#8a6512">Counted as sales with VAT included. If any of these is really a <b>customer paying an invoice</b>, link it in Finance (Link button) and it drops out automatically. Mark loans, transfers and refunds as <b>Not a sale</b> (Edit the entry).</div>
       <table class="vr-tbl"><thead><tr><th>Date</th><th>Description</th><th>From</th><th class="n">VAT rate</th><th class="n">Net</th><th class="n">VAT</th><th class="n">Gross</th><th></th></tr></thead><tbody>
-      {% for t in fin_sales %}<tr><td>{{ t.doc_date }}</td><td>{{ t['desc'] }}</td><td>{{ t.contact or '—' }}</td><td class="n">{{ '%g'|format(t.rate) }}%</td>
+      {% for t in fin_sales %}<tr><td>{{ t.doc_date|dmy }}</td><td>{{ t['desc'] }}</td><td>{{ t.contact or '—' }}</td><td class="n">{{ '%g'|format(t.rate) }}%</td>
         <td class="n">£{{ "{:,.2f}".format(t.gross - t.vat) }}</td><td class="n">£{{ "{:,.2f}".format(t.vat) }}</td><td class="n">£{{ "{:,.2f}".format(t.gross) }}</td>
         <td class="n no-print"><a href="{{ url_for('link_transaction', tid=t.id) }}" style="color:#315b83;font-size:12px">Link</a> · <a href="{{ url_for('edit_transaction', tid=t.id) }}" style="color:#315b83;font-size:12px">Edit</a></td></tr>{% endfor %}
       </tbody></table>
@@ -102,7 +102,7 @@
       <summary>Expenses from Finance ({{ fin_costs|length }}): VAT reclaimed £{{ "{:,.2f}".format(fin_costs|sum(attribute='vat')) }}</summary>
       <div class="vr-note" style="padding-top:0">VAT rate comes from each entry (or its category's default). Only reclaim VAT you have a VAT receipt for; change the rate with Edit.</div>
       <table class="vr-tbl"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="n">VAT rate</th><th class="n">Net</th><th class="n">VAT</th><th class="n">Gross</th><th></th></tr></thead><tbody>
-      {% for t in fin_costs %}<tr><td>{{ t.doc_date }}</td><td>{{ t['desc'] }}</td><td>{{ t.category or '—' }}</td><td class="n">{{ '%g'|format(t.rate) }}%</td>
+      {% for t in fin_costs %}<tr><td>{{ t.doc_date|dmy }}</td><td>{{ t['desc'] }}</td><td>{{ t.category or '—' }}</td><td class="n">{{ '%g'|format(t.rate) }}%</td>
         <td class="n">£{{ "{:,.2f}".format(t.gross - t.vat) }}</td><td class="n">£{{ "{:,.2f}".format(t.vat) }}</td><td class="n">£{{ "{:,.2f}".format(t.gross) }}</td>
         <td class="n no-print"><a href="{{ url_for('edit_transaction', tid=t.id) }}" style="color:#315b83;font-size:12px">Edit</a></td></tr>{% endfor %}
       </tbody></table>
@@ -114,7 +114,7 @@
     <details>
       <summary>Sales invoices ({{ sales|length }})</summary>
       <table class="vr-tbl"><thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th class="n">Net</th><th class="n">VAT</th><th class="n">Gross</th></tr></thead><tbody>
-      {% for r in sales %}<tr><td>{{ r.doc_date }}</td><td><a href="{{ url_for('view_sale', sid=r.id) }}" style="color:#315b83;text-decoration:none;font-weight:600">{{ r.num }}</a></td><td>{{ r.customer }}</td>
+      {% for r in sales %}<tr><td>{{ r.doc_date|dmy }}</td><td><a href="{{ url_for('view_sale', sid=r.id) }}" style="color:#315b83;text-decoration:none;font-weight:600">{{ r.num }}</a></td><td>{{ r.customer }}</td>
         <td class="n">£{{ "{:,.2f}".format((r.gross or 0) - (r.vat or 0)) }}</td><td class="n">£{{ "{:,.2f}".format(r.vat or 0) }}</td><td class="n">£{{ "{:,.2f}".format(r.gross or 0) }}</td></tr>
       {% else %}<tr><td colspan="6" style="color:#94a3b8;text-align:center;padding:20px">No sales in this period</td></tr>{% endfor %}
       </tbody></table>
@@ -125,7 +125,7 @@
     <details>
       <summary>Credit notes ({{ credits|length }})</summary>
       <table class="vr-tbl"><thead><tr><th>Date</th><th>Credit note</th><th>Customer</th><th class="n">Net</th><th class="n">VAT</th><th class="n">Gross</th></tr></thead><tbody>
-      {% for r in credits %}<tr><td>{{ r.doc_date }}</td><td>{{ r.num }}</td><td>{{ r.customer }}</td>
+      {% for r in credits %}<tr><td>{{ r.doc_date|dmy }}</td><td>{{ r.num }}</td><td>{{ r.customer }}</td>
         <td class="n">£{{ "{:,.2f}".format((r.gross or 0) - (r.vat or 0)) }}</td><td class="n">£{{ "{:,.2f}".format(r.vat or 0) }}</td><td class="n">£{{ "{:,.2f}".format(r.gross or 0) }}</td></tr>{% endfor %}
       </tbody></table>
     </details>
@@ -135,7 +135,7 @@
     <details>
       <summary>Purchases ({{ purchases|length }})</summary>
       <table class="vr-tbl"><thead><tr><th>Date</th><th>Purchase</th><th>Supplier</th><th class="n">Net</th><th class="n">VAT</th><th class="n">Gross</th></tr></thead><tbody>
-      {% for r in purchases %}<tr><td>{{ r.doc_date }}</td><td><a href="{{ url_for('view_purchase', pid=r.id) }}" style="color:#315b83;text-decoration:none;font-weight:600">{{ r.num }}</a></td><td>{{ r.supplier }}</td>
+      {% for r in purchases %}<tr><td>{{ r.doc_date|dmy }}</td><td><a href="{{ url_for('view_purchase', pid=r.id) }}" style="color:#315b83;text-decoration:none;font-weight:600">{{ r.num }}</a></td><td>{{ r.supplier }}</td>
         <td class="n">£{{ "{:,.2f}".format((r.gross or 0) - (r.vat or 0)) }}</td><td class="n">£{{ "{:,.2f}".format(r.vat or 0) }}</td><td class="n">£{{ "{:,.2f}".format(r.gross or 0) }}{% if (r.currency or 'GBP') != 'GBP' %} {{ r.currency }}{% endif %}{% if r.overseas %} <span style="font-size:10.5px;font-weight:700;color:#8a6512;background:#fff7e6;padding:1px 6px;border-radius:8px">IMPORT · 0%</span>{% endif %}</td></tr>
       {% else %}<tr><td colspan="6" style="color:#94a3b8;text-align:center;padding:20px">No purchases in this period</td></tr>{% endfor %}
       </tbody></table>

@@ -22,6 +22,31 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify, send_file, session
 
 app = Flask(__name__)
+
+
+_ISO_DATE_RE = re.compile(r'^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?')
+
+
+def fmt_dmy(v, with_time=False):
+    """Show a date as dd/mm/yy (the app's display format). Accepts date/datetime
+    objects or ISO strings ('YYYY-MM-DD', optionally with a time); anything else
+    (empty, a month like '2026-12', free text) is returned unchanged."""
+    if v is None or v == '':
+        return ''
+    if isinstance(v, datetime):
+        return v.strftime('%d/%m/%y %H:%M' if with_time else '%d/%m/%y')
+    if isinstance(v, date):
+        return v.strftime('%d/%m/%y')
+    m = _ISO_DATE_RE.match(str(v).strip())
+    if not m:
+        return v
+    out = f"{m.group(3)}/{m.group(2)}/{m.group(1)[2:]}"
+    if with_time and m.group(4):
+        out += f" {m.group(4)}:{m.group(5)}"
+    return out
+
+
+app.jinja_env.filters['dmy'] = fmt_dmy
 app.secret_key = os.environ.get('SECRET_KEY', 'skladpro-secret-2026')
 DATABASE_URL = os.environ.get('DATABASE_URL', '')
 # Pooled so requests reuse an existing connection instead of paying a fresh
@@ -1016,7 +1041,7 @@ def _ago(dt, now):
         return 'yesterday ' + dt.strftime('%H:%M')
     if (now.date() - dt.date()).days < 7:
         return dt.strftime('%a %H:%M')
-    return dt.strftime('%d %b %Y')
+    return dt.strftime('%d/%m/%y')
 
 
 def _describe_audit(db, rows):
@@ -1086,7 +1111,7 @@ def _describe_audit(db, rows):
                 text = f'{verb} {noun}'
         out.append({'id': r['id'], 'user': r['username'] or '—', 'text': text, 'kind': kind,
                     'link': link, 'failed': (r['status'] or 0) >= 400,
-                    'when': _ago(dt, now), 'stamp': dt.strftime('%d %b %Y, %H:%M') if dt else r['ts'],
+                    'when': _ago(dt, now), 'stamp': dt.strftime('%d/%m/%y %H:%M') if dt else r['ts'],
                     'path': r['path'], 'method': r['method']})
     return out
 
@@ -1204,7 +1229,7 @@ def audit_log():
     # Group entries by UK calendar day for the timeline
     groups = []
     for e in entries:
-        d = e['stamp'][:11]
+        d = e['stamp'][:8]
         if not groups or groups[-1]['day'] != d:
             groups.append({'day': d, 'items': []})
         groups[-1]['items'].append(e)
@@ -1556,7 +1581,7 @@ def _build_catalog_pdf(b2b):
         if os.path.exists(lp):
             logo_path = lp
 
-    today_str = date.today().strftime('%d %B %Y')
+    today_str = date.today().strftime('%d/%m/%y')
     co_name = co.get('co_company') or co.get('co_name') or 'PRODUCT CATALOGUE'
     addr_parts = [co.get('co_address',''), co.get('co_address2',''), co.get('co_city',''), co.get('co_postcode','')]
     address = ', '.join(x for x in addr_parts if x)
@@ -3582,7 +3607,7 @@ def export_supplier_order_excel(oid):
     ws['A1'] = f"Supplier Order  {order['num']}"
     ws['A1'].font = title_font
     ws.merge_cells('A1:H1')
-    ws['A2'] = f"Date: {order['doc_date']}   |   Supplier: {order['supplier'] or '—'}"
+    ws['A2'] = f"Date: {fmt_dmy(order['doc_date'])}   |   Supplier: {order['supplier'] or '—'}"
     ws['A2'].font = meta_font
     ws.merge_cells('A2:H2')
     if order.get('notes'):
@@ -4415,7 +4440,7 @@ def send_payment_reminders():
             total_outstanding = sum(inv['total'] - inv['paid_amount'] for inv in to_remind)
 
             lines = '\n'.join(
-                f"  • Invoice {inv['num']} (dated {inv['doc_date']}) — \xa3{inv['total'] - inv['paid_amount']:,.2f} outstanding"
+                f"  • Invoice {inv['num']} (dated {fmt_dmy(inv['doc_date'])}) — \xa3{inv['total'] - inv['paid_amount']:,.2f} outstanding"
                 for inv in to_remind
             )
             body = (
@@ -4528,7 +4553,7 @@ def email_invoice(sid):
         return redirect(url_for('view_sale', sid=sid))
     subject = request.form.get('subject') or f"Invoice {s.get('num', '')} from {company.get('co_company', 'us')}"
     body = request.form.get('body') or (
-        f"Hello,\n\nPlease find attached your invoice {s.get('num', '')} dated {s.get('doc_date', '')}.\n\n"
+        f"Hello,\n\nPlease find attached your invoice {s.get('num', '')} dated {fmt_dmy(s.get('doc_date', ''))}.\n\n"
         f"Total: £{s.get('total', 0):.2f}\n\nThank you for your business.\n\n"
         f"{company.get('co_company') or company.get('co_name') or ''}"
     )
@@ -4821,8 +4846,8 @@ def email_quote(qid):
         return redirect(url_for('view_quote', qid=qid))
     subject = request.form.get('subject') or f"Quote {q.get('num', '')} from {company.get('co_company', 'us')}"
     body = request.form.get('body') or (
-        f"Hello,\n\nPlease find attached our quote {q.get('num', '')} dated {q.get('doc_date', '')}.\n\n"
-        f"Total: £{q.get('total', 0):.2f}\n\nValid until: {q.get('expiry_date', 'on request')}\n\n"
+        f"Hello,\n\nPlease find attached our quote {q.get('num', '')} dated {fmt_dmy(q.get('doc_date', ''))}.\n\n"
+        f"Total: £{q.get('total', 0):.2f}\n\nValid until: {fmt_dmy(q.get('expiry_date')) or 'on request'}\n\n"
         f"Please do not hesitate to contact us if you have any questions.\n\n"
         f"{company.get('co_company') or company.get('co_name') or ''}"
     )
@@ -5481,7 +5506,7 @@ def link_sale_transaction(sid):
             flash(err, 'error')
         else:
             db.commit()
-            flash(f'Linked £{amount:,.2f} from the bank entry of {t["doc_date"]} — no extra bank entry created', 'success')
+            flash(f'Linked £{amount:,.2f} from the bank entry of {fmt_dmy(t["doc_date"])} — no extra bank entry created', 'success')
     return redirect(url_for('view_sale', sid=sid))
 
 
@@ -6432,7 +6457,7 @@ def delete_payment(sid, pid):
 
 def _fmt_due(d):
     try:
-        return date.fromisoformat(str(d)[:10]).strftime('%d %b %Y')
+        return date.fromisoformat(str(d)[:10]).strftime('%d/%m/%y')
     except (TypeError, ValueError):
         return str(d or '')
 
@@ -6534,7 +6559,7 @@ def generate_invoice_pdf(sale, items, customer=None, company=None, doc_title='IN
 
 
     try:
-        sale['doc_date'] = invoice_date.fromisoformat(str(sale.get('doc_date'))[:10]).strftime('%d %b %Y')
+        sale['doc_date'] = invoice_date.fromisoformat(str(sale.get('doc_date'))[:10]).strftime('%d/%m/%y')
     except (TypeError, ValueError):
         pass
     if doc_title == 'CREDIT NOTE':
@@ -6832,7 +6857,7 @@ def generate_delivery_note_pdf(sale, items, customer=None, company=None):
     header.setStyle(table_style([('LEFTPADDING',(0,0),(-1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0)]))
     elements = [header,Spacer(1,3*mm)]
     try:
-        doc_date = date.fromisoformat(str(sale.get('doc_date') or '')[:10]).strftime('%d %b %Y')
+        doc_date = date.fromisoformat(str(sale.get('doc_date') or '')[:10]).strftime('%d/%m/%y')
     except ValueError:
         doc_date = str(sale.get('doc_date') or '—')
     metadata = Table([[para('INVOICE / DELIVERY REF',label),para('DOCUMENT DATE',label),para('DELIVERY METHOD',label)],
@@ -6948,7 +6973,7 @@ def generate_statement_pdf(customer, invoices, company=None, payments=None, cred
     if co.get('co_vat'):     co_block.append(Paragraph(f"VAT No: {co['co_vat']}", small_m))
 
     meta_table = Table([
-        [Paragraph('<font color="#888888" size="7">STATEMENT DATE</font>', label_s), Paragraph(_dt_date.today().isoformat(), normal_r)],
+        [Paragraph('<font color="#888888" size="7">STATEMENT DATE</font>', label_s), Paragraph(fmt_dmy(_dt_date.today()), normal_r)],
     ], colWidths=[40*mm, 30*mm])
     meta_table.setStyle(TableStyle([
         ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
@@ -7029,7 +7054,7 @@ def generate_statement_pdf(customer, invoices, company=None, payments=None, cred
         credit_txt = f"£{ev['credit']:,.2f}" if ev['credit'] > 0 else ''
         bal_color = '#c0392b' if balance > 0.005 else ('#1a8a4a' if balance < -0.005 else '#666666')
         data.append([
-            ev['date'],
+            fmt_dmy(ev['date']),
             ev['ref'],
             Paragraph(ev['desc'], normal),
             Paragraph(charge_txt, normal_r),
@@ -7179,7 +7204,7 @@ def generate_pdf(title, doc, items, doc_type='purchase'):
     styles = getSampleStyleSheet()
     elements = [Paragraph(title, styles['Title']), Spacer(1, 6*mm)]
     meta = [('Customer' if doc_type=='sale' else 'Supplier', doc.get('customer' if doc_type=='sale' else 'supplier','')),
-            ('Date', doc.get('doc_date','')), ('Currency', doc.get('currency','GBP')), ('Status', doc.get('status',''))]
+            ('Date', fmt_dmy(doc.get('doc_date',''))), ('Currency', doc.get('currency','GBP')), ('Status', doc.get('status',''))]
     for k, v in meta:
         elements.append(Paragraph(f"<b>{k}:</b> {v}", styles['Normal']))
     elements.append(Spacer(1, 6*mm))
@@ -7262,7 +7287,7 @@ def generate_excel(title, doc, items, doc_type='purchase', contact=None, company
 
     meta_rows = [
         ('NUMBER',   doc.get('num', title)),
-        ('DATE',     doc.get('doc_date', '')),
+        ('DATE',     fmt_dmy(doc.get('doc_date', ''))),
     ]
     if is_sale:
         paid_badge = 'PAID' if doc.get('paid') else 'UNPAID'

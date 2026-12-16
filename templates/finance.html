@@ -73,7 +73,7 @@
 <section class="wm">
   <div class="wm-h">
     <div><h3>Where the money goes</h3>
-      <small>{% if date_from or date_to %}{{ date_from or '…' }} to {{ date_to or 'today' }}{% else %}All time{% endif %} · £{{ "{:,.2f}".format(exp_total) }} spent{% if method %} · {{ method }} only{% endif %}</small></div>
+      <small>{% if date_from or date_to %}{{ date_from|dmy or '…' }} to {{ date_to|dmy or 'today' }}{% else %}All time{% endif %} · £{{ "{:,.2f}".format(exp_total) }} spent{% if method %} · {{ method }} only{% endif %}</small></div>
     <div class="wm-per">
       {% for label, f, t in periods %}
       <a href="?date_from={{ f }}&date_to={{ t }}{{ qs_method }}{{ ('&cat=' ~ cat|urlencode) if cat }}" class="{{ 'on' if date_from == f and date_to == t }}">{{ label }}</a>
@@ -134,7 +134,7 @@
     </div>
     <div class="fi-row">
       <span style="font-size:13px;font-weight:500;color:#1a1a1a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">{{ t['desc'] or '—' }}</span>
-      <span style="font-size:12px;color:#64748b;white-space:nowrap;margin-left:8px">{{ t['doc_date'] }}</span>
+      <span style="font-size:12px;color:#64748b;white-space:nowrap;margin-left:8px">{{ t['doc_date']|dmy }}</span>
     </div>
     {% if t['contact'] %}
     <div class="fi-row"><span style="font-size:12px;color:#94a3b8">{{ t['contact'] }}</span></div>
@@ -189,7 +189,7 @@
     {% for t in transactions %}
     <tr class="fl-row{{ ' fl-unlinked' if t['can_link'] }}" style="border-bottom:1px solid #f0f2f5;transition:background .1s"
         onmouseover="this.style.background='#fafafa'" onmouseout="this.style.background=''">
-      <td style="padding:13px 16px;color:#64748b;white-space:nowrap">{{ t['doc_date'] }}</td>
+      <td style="padding:13px 16px;color:#64748b;white-space:nowrap">{{ t['doc_date']|dmy }}</td>
       <td style="padding:13px 16px">
         <span style="font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;
           {% if t['type']=='income' %}background:#dcfce7;color:#16a34a{% else %}background:#fee2e2;color:#dc2626{% endif %}">

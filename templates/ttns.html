@@ -28,7 +28,7 @@
     </div>
     <div class="ttn-row">
       <span style="font-size:13px;color:#374151"><span style="color:#94a3b8;font-size:11px">FROM </span>{{ t['sender'] or '—' }}</span>
-      <span style="font-size:12px;color:#64748b">{{ t['doc_date'] }}</span>
+      <span style="font-size:12px;color:#64748b">{{ t['doc_date']|dmy }}</span>
     </div>
     <div class="ttn-row">
       <span style="font-size:13px;color:#374151"><span style="color:#94a3b8;font-size:11px">TO </span>{{ t['receiver'] or '—' }}</span>
@@ -67,7 +67,7 @@
       <td style="padding:13px 20px">
         <span style="font-family:monospace;font-size:13px;font-weight:600;color:#374151;background:#f0f2f5;padding:3px 8px;border-radius:5px">{{ t['num'] }}</span>
       </td>
-      <td style="padding:13px 16px;color:#64748b;white-space:nowrap">{{ t['doc_date'] }}</td>
+      <td style="padding:13px 16px;color:#64748b;white-space:nowrap">{{ t['doc_date']|dmy }}</td>
       <td style="padding:13px 16px;color:#374151">{{ t['sender'] or '—' }}</td>
       <td style="padding:13px 16px;color:#374151">{{ t['receiver'] or '—' }}</td>
       <td style="padding:13px 16px;color:#64748b">{{ t['carrier'] or '—' }}</td>

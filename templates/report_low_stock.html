@@ -52,7 +52,7 @@
           <div style="font-size:11px;color:#94a3b8">= {{ "{:,.0f}".format(r.pcs) }} pcs</div>
           {% else %}<input type="number" name="pcs_{{ r.id }}" min="0" step="1" value="{{ r.pcs }}" class="form-control" title="Pieces"> pcs{% endif %}
         </td>
-        <td class="n hide-m" style="color:#64748b">{{ r.last_bought or '—' }}</td>
+        <td class="n hide-m" style="color:#64748b">{{ r.last_bought|dmy or '—' }}</td>
       </tr>
       {% endfor %}
       </tbody>

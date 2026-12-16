@@ -34,7 +34,7 @@
   <div class="tr-card">
     <div class="tr-row">
       <span style="font-family:monospace;font-size:12px;font-weight:600;color:#64748b;background:#f0f2f5;padding:3px 8px;border-radius:5px">TRF-{{ "%03d"|format(t['id']) }}</span>
-      <span style="font-size:12px;color:#64748b">{{ t['doc_date'] }}</span>
+      <span style="font-size:12px;color:#64748b">{{ t['doc_date']|dmy }}</span>
     </div>
     <div class="tr-row">
       <span style="font-size:14px;font-weight:500;color:#1a1a1a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">{{ t['product_name'] }}</span>
@@ -84,7 +84,7 @@
           TRF-{{ "%03d"|format(t['id']) }}
         </span>
       </td>
-      <td style="padding:13px 16px;color:#64748b;white-space:nowrap">{{ t['doc_date'] }}</td>
+      <td style="padding:13px 16px;color:#64748b;white-space:nowrap">{{ t['doc_date']|dmy }}</td>
       <td style="padding:13px 16px;font-weight:500;color:#1a1a1a;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
         {{ t['product_name'] }}
       </td>

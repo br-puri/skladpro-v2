@@ -19,13 +19,13 @@
     <div style="width:1px;height:36px;background:rgba(255,255,255,.12)"></div>
     <div>
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.4);margin-bottom:4px">Date</div>
-      <div style="font-size:14px;font-weight:500;color:#fff">{{ quote['doc_date'] }}</div>
+      <div style="font-size:14px;font-weight:500;color:#fff">{{ quote['doc_date']|dmy }}</div>
     </div>
     {% if quote['expiry_date'] %}
     <div style="width:1px;height:36px;background:rgba(255,255,255,.12)"></div>
     <div>
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.4);margin-bottom:4px">Expiry</div>
-      <div style="font-size:14px;font-weight:500;color:#fff">{{ quote['expiry_date'] }}</div>
+      <div style="font-size:14px;font-weight:500;color:#fff">{{ quote['expiry_date']|dmy }}</div>
     </div>
     {% endif %}
     <div style="width:1px;height:36px;background:rgba(255,255,255,.12)"></div>
@@ -183,10 +183,10 @@
         <label class="form-label">Message</label>
         <textarea name="body" class="form-control" rows="5">Hello,
 
-Please find attached our quote {{ quote['num'] }} dated {{ quote['doc_date'] }}.
+Please find attached our quote {{ quote['num'] }} dated {{ quote['doc_date']|dmy }}.
 
 Total: £{{ '%.2f'|format(quote['total']) }}{% if quote['expiry_date'] %}
-Valid until: {{ quote['expiry_date'] }}{% endif %}
+Valid until: {{ quote['expiry_date']|dmy }}{% endif %}
 
 Please contact us if you have any questions.
 

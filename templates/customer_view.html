@@ -19,13 +19,20 @@
 {% block content %}
 <style>
 @media(max-width:768px){
-  .cv-grid{grid-template-columns:1fr!important}
+  .cv-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important;margin-bottom:12px!important}
+  .cv-hero{padding:12px 16px!important;margin-bottom:12px!important;border-radius:10px!important;gap:6px!important}
+  .cv-hero>div:last-child{text-align:left!important}
+  .cv-hero div[style*="font-size:22px"]{font-size:17px!important}
+  .cv-hero div[style*="font-size:11px"]{margin-bottom:1px!important;font-size:10px!important}
   .cv-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .cv-grid>div>div[style*="padding:22px"],.cv-grid>div[style*="padding:22px"]{padding:14px 16px!important}
+  .cv-grid div[style*="padding:16px 20px"]{padding:10px 16px!important}
+  .cv-grid form[style*="padding:18px 20px"]{padding:12px 16px!important}
 }
 </style>
 
 <!-- Header band -->
-<div style="background:#0f172a;border-radius:12px;padding:20px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+<div class="cv-hero" style="background:#0f172a;border-radius:12px;padding:20px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
   <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
     <div>
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.4);margin-bottom:4px">
@@ -143,7 +150,7 @@
     <tbody>
     {% for h in history %}
     <tr style="border-top:1px solid #f0f2f5">
-      <td style="padding:11px 20px;color:#64748b;white-space:nowrap">{{ h['event_date'] }}</td>
+      <td style="padding:11px 20px;color:#64748b;white-space:nowrap">{{ h['event_date']|dmy }}</td>
       <td style="padding:11px 16px">
         <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;background:#f0f2f5;color:#64748b">{{ h['event_type'] }}</span>
       </td>
@@ -179,7 +186,7 @@
       <td style="padding:11px 20px">
         <span style="font-family:monospace;font-size:13px;font-weight:600;color:#1d4ed8;background:#eff6ff;padding:3px 8px;border-radius:5px">{{ s['num'] }}</span>
       </td>
-      <td style="padding:11px 16px;color:#64748b">{{ s['doc_date'] }}</td>
+      <td style="padding:11px 16px;color:#64748b">{{ s['doc_date']|dmy }}</td>
       <td style="padding:11px 16px;text-align:right;font-weight:600;color:#1e293b">£{{ "{:,.2f}".format(s['total']) }}</td>
       <td style="padding:11px 20px">
         <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;
@@ -298,7 +305,7 @@
       <td style="padding:11px 20px">
         <span style="font-family:monospace;font-size:13px;font-weight:600;color:#1d4ed8;background:#eff6ff;padding:3px 8px;border-radius:5px">{{ p['num'] }}</span>
       </td>
-      <td style="padding:11px 16px;color:#64748b">{{ p['doc_date'] }}</td>
+      <td style="padding:11px 16px;color:#64748b">{{ p['doc_date']|dmy }}</td>
       <td style="padding:11px 16px;text-align:right;font-weight:600;color:#1e293b">£{{ "{:,.2f}".format(p['total']) }}</td>
       <td style="padding:11px 20px">
         <span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;

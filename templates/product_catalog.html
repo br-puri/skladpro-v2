@@ -398,7 +398,7 @@
       <div class="pc-bigtitle">Product<small>Catalogue {{ now.year if now else '' }}</small></div>
     </div>
     <div class="pc-meta">
-      <strong>Date</strong> · {{ now.strftime('%d %B %Y') if now else '' }} &nbsp;|&nbsp;
+      <strong>Date</strong> · {{ now.strftime('%d/%m/%y') if now else '' }} &nbsp;|&nbsp;
       <strong>Currency</strong> · GBP (£)
       {% set _reg=[co.get('co_address'),co.get('co_city'),co.get('co_postcode')]|select|list %}
       {% if _reg %}<br><span style="opacity:.75">Registered ·</span> <strong>{{ _reg|join(', ') }}</strong>{% endif %}
@@ -441,7 +441,7 @@
         {% endif %}
         <div class="cat-cover-badge">Catalogue</div>
         <div class="cat-cover-title">Product Catalogue</div>
-        <div class="cat-cover-sub">{{ now.strftime('%d %B %Y') if now else '' }} · GBP (£) · All prices subject to confirmation</div>
+        <div class="cat-cover-sub">{{ now.strftime('%d/%m/%y') if now else '' }} · GBP (£) · All prices subject to confirmation</div>
         <div class="cat-cover-stats">
           <div><div class="cat-cover-stat-val">{{ products|length }}</div><div class="cat-cover-stat-lbl">Products</div></div>
           <div><div class="cat-cover-stat-val">{{ categories|length }}</div><div class="cat-cover-stat-lbl">Categories</div></div>

@@ -25,9 +25,10 @@
 {% block content %}
 <style>
 @media(max-width:768px){
-  .pv-header{padding:14px 16px!important;border-radius:10px!important}
+  .pv-header{padding:12px 16px!important;border-radius:10px!important;margin-bottom:12px!important}
+  .pv-header div[style*="font-size:22px"]{font-size:17px!important}
   .pv-header>div:first-child>div:not(:first-child){display:none}
-  .pv-layout{grid-template-columns:1fr!important}
+  .pv-layout{grid-template-columns:minmax(0,1fr)!important}
   .pv-items-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
 </style>
@@ -42,7 +43,7 @@
     <div style="width:1px;height:36px;background:rgba(255,255,255,.12)"></div>
     <div>
       <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.4);margin-bottom:4px">Date</div>
-      <div style="font-size:14px;font-weight:500;color:#fff">{{ purchase['doc_date'] }}</div>
+      <div style="font-size:14px;font-weight:500;color:#fff">{{ purchase['doc_date']|dmy }}</div>
     </div>
     <div style="width:1px;height:36px;background:rgba(255,255,255,.12)"></div>
     <div>
@@ -113,7 +114,7 @@
       <div style="padding:14px 20px;border-bottom:1px solid #f0f2f5;font-size:14px;font-weight:700;color:#1a1a1a">Payments in Finance</div>
       {% for e in linked_entries %}
       <div style="padding:10px 20px;border-bottom:1px solid #f3f5f8;display:flex;justify-content:space-between;gap:10px;font-size:13px">
-        <span><span style="color:#64748b">{{ e['doc_date'] }}</span> · {{ e['desc'] or '—' }}</span>
+        <span><span style="color:#64748b">{{ e['doc_date']|dmy }}</span> · {{ e['desc'] or '—' }}</span>
         <span style="display:flex;gap:10px;align-items:center"><b style="color:#dc2626">−£{{ "{:,.2f}".format(e['amount']) }}</b>
           {% if session.get('role') in ('admin','editor') %}<a href="{{ url_for('link_transaction', tid=e['id']) }}" style="font-size:12px;color:#315b83">Links</a>{% endif %}</span>
       </div>
@@ -125,7 +126,7 @@
             style="padding:9px 20px;border-top:1px solid #f3f5f8;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:13px;{{ 'background:#fffbf0' if b['contact_id'] == purchase['supplier_id'] and b['contact_id'] }}"
             onsubmit="return confirm('Link this £{{ "{:,.2f}".format(b['amount']) }} payment to {{ purchase['num'] }}?')">
         <input type="hidden" name="tid" value="{{ b['id'] }}">
-        <span><span style="color:#64748b">{{ b['doc_date'] }}</span> · {{ b['desc'] or '—' }}{% if b['contact'] %} <span style="color:#94a3b8">({{ b['contact'] }})</span>{% endif %}</span>
+        <span><span style="color:#64748b">{{ b['doc_date']|dmy }}</span> · {{ b['desc'] or '—' }}{% if b['contact'] %} <span style="color:#94a3b8">({{ b['contact'] }})</span>{% endif %}</span>
         <span style="display:flex;gap:10px;align-items:center"><b>£{{ "{:,.2f}".format(b['amount']) }}</b><button class="btn btn-sm btn-primary">Link</button></span>
       </form>
       {% endfor %}
@@ -152,7 +153,7 @@
         {% for dn in debit_notes_list %}
         <tr style="border-top:1px solid #f0f2f5">
           <td style="padding:11px 20px;font-family:monospace;font-weight:600;color:#d97706">{{ dn['num'] }}</td>
-          <td style="padding:11px 16px;color:#64748b">{{ dn['doc_date'] }}</td>
+          <td style="padding:11px 16px;color:#64748b">{{ dn['doc_date']|dmy }}</td>
           <td style="padding:11px 16px;text-align:right;font-weight:600">£{{ "{:,.2f}".format(dn['total']) }}</td>
           <td style="padding:11px 16px">
             <span style="font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px;

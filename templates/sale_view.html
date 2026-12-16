@@ -33,10 +33,17 @@
 <style>
 @media(max-width:768px){
   .sv-wrap{padding:0!important}
-  .sv-header{flex-direction:column!important;gap:10px!important;padding:16px!important}
+  .sv-header{flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:12px 16px!important}
+  .sv-header>div:first-child{display:none}
+  .sv-header>div:last-child>div:nth-child(2){font-size:18px!important}
+  .sv-header>div:last-child{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px}
+  .sv-header>div:last-child>div:nth-child(-n+3){flex:0 0 100%}
+  .sv-header>div:last-child>div:nth-child(n+4){margin-top:6px!important}
+  .sv-bill-grid>div{padding:12px 16px!important}
+  .sv-bill-grid>div>div:first-child{margin-bottom:6px!important}
   .sv-header>div:last-child{text-align:left!important}
   .sv-header>div:last-child>div:last-child{justify-content:flex-start!important}
-  .sv-bill-grid{grid-template-columns:1fr!important}
+  .sv-bill-grid{grid-template-columns:minmax(0,1fr)!important}
   .sv-bill-grid>div:last-child{border-top:1px solid #f0f2f5}
   .sv-items-pad{padding:0 12px!important}
   .sv-items-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -45,6 +52,15 @@
   .sv-totals>div:last-child{min-width:0!important;width:100%}
   .sv-footer-band{padding:10px 16px!important}
   .sv-pay-hdr{flex-direction:column!important;gap:4px!important;padding:12px 16px!important}
+  /* Line items as stacked rows: name, then "qty × price" and the amount */
+  .sv-items thead{display:none}
+  .sv-items tr{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;padding:12px 0;border-bottom:1px solid #f0f2f5!important}
+  .sv-items td{padding:0!important;text-align:left!important}
+  .sv-items .sv-c-name{flex:0 0 100%;margin-bottom:5px}
+  .sv-items .sv-c-wh,.sv-items .sv-c-ctn{display:none}
+  .sv-items .sv-c-qty{font-size:13px}
+  .sv-items .sv-c-price::before{content:'× ';color:#94a3b8}
+  .sv-items .sv-c-amt{margin-left:auto;font-size:14px}
 }
 </style>
 
@@ -73,7 +89,7 @@
       <div style="text-align:right">
         <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin-bottom:4px">Invoice</div>
         <div style="font-size:22px;font-weight:800;color:#fff;letter-spacing:-.3px">{{ sale['num'] }}</div>
-        <div style="font-size:12px;color:#94a3b8;margin-top:3px">{{ sale['doc_date'] }}{% if sale.get('due_date') %} · due {{ sale['due_date'] }}{% endif %}</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:3px">{{ sale['doc_date']|dmy }}{% if sale.get('due_date') %} · due {{ sale['due_date']|dmy }}{% endif %}</div>
         {% if sale.get('days_overdue') %}<div style="margin-top:6px"><span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:#fef2f2;color:#b91c1c">{{ sale['days_overdue'] }} days overdue</span></div>{% endif %}
         <div style="margin-top:8px;display:flex;gap:6px;justify-content:flex-end">
           <span style="font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;
@@ -131,7 +147,7 @@
     <!-- Line items -->
     <div class="sv-items-pad" style="padding:0 28px">
       <div class="sv-items-wrap">
-      <table style="width:100%;border-collapse:collapse;font-size:13px">
+      <table class="sv-items" style="width:100%;border-collapse:collapse;font-size:13px">
         <thead>
           <tr style="border-bottom:2px solid #f0f2f5">
             <th style="padding:14px 0 10px;text-align:left;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:#94a3b8">Product</th>
@@ -145,12 +161,12 @@
         <tbody>
         {% for item in items %}
         <tr style="border-bottom:1px solid #f8f9fb">
-          <td style="padding:13px 0;font-weight:500;color:#1a1a1a">{{ item['product_name'] }}{% if item['article'] %}<div style="font-size:11.5px;font-weight:400;color:#94a3b8;margin-top:2px">Art. {{ item['article'] }}</div>{% endif %}</td>
-          <td style="padding:13px 0;color:#94a3b8;font-size:12px">{{ item['wh_name'] }}</td>
-          <td style="padding:13px 0;text-align:right;color:#1a1a1a">{{ item['qty']|int }} <span style="color:#94a3b8;font-size:11px">{{ item['unit'] }}</span></td>
-          <td style="padding:13px 0;text-align:right;color:#64748b">{% if item['carton_qty'] and item['carton_qty'] > 0 %}{{ (item['qty']/item['carton_qty'])|round(2) }}{% else %}—{% endif %}</td>
-          <td style="padding:13px 0;text-align:right;color:#64748b">{{ sym }}{{ "{:,.3f}".format(item['price']) }}</td>
-          <td style="padding:13px 0;text-align:right;font-weight:600;color:#1a1a1a">{{ sym }}{{ "{:,.3f}".format(item['qty']*item['price']) }}</td>
+          <td class="sv-c-name" style="padding:13px 0;font-weight:500;color:#1a1a1a">{{ item['product_name'] }}{% if item['article'] %}<div style="font-size:11.5px;font-weight:400;color:#94a3b8;margin-top:2px">Art. {{ item['article'] }}</div>{% endif %}</td>
+          <td class="sv-c-wh" style="padding:13px 0;color:#94a3b8;font-size:12px">{{ item['wh_name'] }}</td>
+          <td class="sv-c-qty" style="padding:13px 0;text-align:right;color:#1a1a1a">{{ item['qty']|int }} <span style="color:#94a3b8;font-size:11px">{{ item['unit'] }}</span></td>
+          <td class="sv-c-ctn" style="padding:13px 0;text-align:right;color:#64748b">{% if item['carton_qty'] and item['carton_qty'] > 0 %}{{ (item['qty']/item['carton_qty'])|round(2) }}{% else %}—{% endif %}</td>
+          <td class="sv-c-price" style="padding:13px 0;text-align:right;color:#64748b">{{ sym }}{{ "{:,.3f}".format(item['price']) }}</td>
+          <td class="sv-c-amt" style="padding:13px 0;text-align:right;font-weight:600;color:#1a1a1a">{{ sym }}{{ "{:,.3f}".format(item['qty']*item['price']) }}</td>
         </tr>
         {% endfor %}
         </tbody>
@@ -251,7 +267,7 @@
       <tbody>
         {% for p in payments %}
         <tr style="border-top:1px solid #f0f2f5">
-          <td style="padding:11px 20px;color:#64748b">{{ p['payment_date'] }}</td>
+          <td style="padding:11px 20px;color:#64748b">{{ p['payment_date']|dmy }}</td>
           <td style="padding:11px 20px"><span class="badge badge-info">{{ p['method'] }}</span></td>
           <td style="padding:11px 20px;color:#94a3b8">{{ p['notes'] or '—' }}</td>
           <td style="padding:11px 20px;text-align:right;font-weight:700;color:#15803d">{{ sym }}{{ "{:,.2f}".format(p['amount']) }}</td>
@@ -307,11 +323,12 @@
         <div style="font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;letter-spacing:.5px">Use a payment already in Finance</div>
         <div style="font-size:11.5px;color:#94a3b8">Links it to this invoice. No second bank entry is created.</div>
       </div>
+      <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
       <table style="width:100%;border-collapse:collapse;font-size:13px">
         <tbody>
         {% for b in bank_entries[:8] %}
         <tr style="border-top:1px solid #f3f5f8;{{ 'background:#fffbf0' if b.mine }}">
-          <td style="padding:9px 6px;color:#64748b;white-space:nowrap">{{ b['doc_date'] }}</td>
+          <td style="padding:9px 6px;color:#64748b;white-space:nowrap">{{ b['doc_date']|dmy }}</td>
           <td style="padding:9px 6px">{{ b['desc'] or '—' }}{% if b['contact'] %}<div style="font-size:11.5px;color:#94a3b8">{{ b['contact'] }}{% if b.mine %} · this customer{% endif %}</div>{% endif %}</td>
           <td style="padding:9px 6px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums">
             £{{ "{:,.2f}".format(b['free']) }}{% if b['free'] < b['amount'] - 0.005 %}<div style="font-size:11px;color:#94a3b8">of £{{ "{:,.2f}".format(b['amount']) }}</div>{% endif %}
@@ -329,6 +346,7 @@
         {% endfor %}
         </tbody>
       </table>
+      </div>
       {% if bank_entries|length > 8 %}<div style="font-size:12px;color:#94a3b8;margin-top:8px">Showing 8 of {{ bank_entries|length }}. Use Finance → <b>Link</b> to see the rest.</div>{% endif %}
     </div>
     {% endif %}
@@ -354,7 +372,7 @@
         {% for cn in credit_notes_list %}
         <tr style="border-top:1px solid #f0f2f5">
           <td style="padding:11px 20px;font-family:monospace;font-weight:600;color:#1a6ef5">{{ cn['num'] }}</td>
-          <td style="padding:11px 20px;color:#64748b">{{ cn['doc_date'] }}</td>
+          <td style="padding:11px 20px;color:#64748b">{{ cn['doc_date']|dmy }}</td>
           <td style="padding:11px 20px;text-align:right;font-weight:600">{{ sym }}{{ "{:,.2f}".format(cn['total']) }}</td>
           <td style="padding:11px 20px"><span class="badge {% if cn['status']=='applied' %}badge-success{% else %}badge-warning{% endif %}">{{ cn['status'] }}</span></td>
           <td style="padding:11px 16px"><a href="{{ url_for('view_credit_note', cnid=cn['id']) }}" class="btn btn-sm">View</a></td>
@@ -384,7 +402,7 @@
         <label class="form-label">Message</label>
         <textarea name="body" class="form-control" rows="5">Hello,
 
-Please find attached your invoice {{ sale['num'] }} dated {{ sale['doc_date'] }}.
+Please find attached your invoice {{ sale['num'] }} dated {{ sale['doc_date']|dmy }}.
 
 Total: {{ sym }}{{ '%.2f'|format(sale['total']) }}
 

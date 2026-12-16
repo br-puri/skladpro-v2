@@ -41,7 +41,7 @@
   <a class="so-card" href="{{ url_for('view_supplier_order', oid=o['id']) }}">
     <div class="so-row">
       <span style="font-family:monospace;font-size:13px;font-weight:700;color:#1a6ef5;background:#eff6ff;padding:3px 8px;border-radius:5px">{{ o['num'] }}</span>
-      <span style="font-size:12px;color:#64748b">{{ o['doc_date'] }}</span>
+      <span style="font-size:12px;color:#64748b">{{ o['doc_date']|dmy }}</span>
     </div>
     <div class="so-row">
       <span style="font-size:14px;font-weight:500;color:#1a1a1a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">{{ o['supplier'] or '—' }}</span>
@@ -87,7 +87,7 @@
           {{ o['num'] }}
         </a>
       </td>
-      <td style="padding:13px 16px;color:#64748b;white-space:nowrap">{{ o['doc_date'] }}</td>
+      <td style="padding:13px 16px;color:#64748b;white-space:nowrap">{{ o['doc_date']|dmy }}</td>
       <td style="padding:13px 16px;font-weight:500;color:#1a1a1a">{{ o['supplier'] or '—' }}</td>
       <td style="padding:13px 16px;text-align:right;color:#64748b">{{ o['item_count'] }}</td>
       <td style="padding:13px 16px;text-align:right;font-weight:600;color:#1a1a1a">{{ "{:,.0f}".format(o['total_ctns']) }}</td>
