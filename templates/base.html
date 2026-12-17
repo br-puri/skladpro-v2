@@ -356,6 +356,8 @@ input[type=checkbox].bulk-cb, input[type=checkbox]#select-all { width: 15px; hei
   transition: color .12s;
 }
 #mob-tabbar a.tab-active, #mob-tabbar button.tab-active { color: #1a6ef5; }
+tr[data-href] { cursor: pointer; }
+tr[data-href]:hover .sl-view { background: #1a6ef5 !important; color: #fff !important; border-color: #1a6ef5 !important; }
 #mob-tabbar a svg, #mob-tabbar button svg { flex-shrink: 0; }
 
 /* Phone turned sideways: the screen is short, so keep the bars slim and give the room to content */
@@ -1311,6 +1313,22 @@ if ('serviceWorker' in navigator) {
   }
   document.querySelectorAll('input[data-live-search]').forEach(init);
 })();
+</script>
+<script>
+// Table rows with data-href open their record on click (Ctrl/Cmd/middle-click = new tab),
+// except when the click lands on a control inside the row or the user is selecting text.
+document.addEventListener('click', function (e) {
+  var row = e.target.closest && e.target.closest('tr[data-href]');
+  if (!row || row.hasAttribute('onclick')) return;
+  if (e.target.closest('a,button,input,select,textarea,label,form,.row-menu')) return;
+  if (String(window.getSelection && window.getSelection()).length) return;
+  var href = row.getAttribute('data-href');
+  if (e.ctrlKey || e.metaKey) window.open(href, '_blank'); else window.location.href = href;
+});
+document.addEventListener('auxclick', function (e) {
+  var row = e.button === 1 && e.target.closest && e.target.closest('tr[data-href]');
+  if (row && !e.target.closest('a,button,input,select,textarea')) window.open(row.getAttribute('data-href'), '_blank');
+});
 </script>
 </body>
 </html>

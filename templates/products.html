@@ -50,6 +50,11 @@
 .mob-prod-price { font-size: 11px; color: #94a3b8; font-weight: 500; }
 .mob-stock-badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
 
+/* Sub-category pickers stay hidden until there is something to pick */
+.prod-search-form select:not(:has(option:nth-child(2))) { display: none; }
+.prod-search-form .search-input-wrap { flex: 1 1 280px; min-width: 0; }
+.prod-search-form .search-input-wrap .search-input { width: 100%; max-width: none; }
+.prod-search-form select.form-control { width: auto !important; min-width: 150px; max-width: 220px; }
 @media (max-width: 900px) { .pstat-grid { grid-template-columns: repeat(3, 1fr); } .pstat-hero { grid-column: span 3; } }
 @media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
   .pstat-grid { grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; } .pstat-hero { grid-column: span 2; }
@@ -64,10 +69,9 @@
   .prod-tab-strip::-webkit-scrollbar { display: none; }
   .prod-extra-btns { display: none !important; }
   .prod-search-form { flex-direction: column !important; gap: 8px !important; }
-  .prod-search-form .form-control { width: 100% !important; }
+  .prod-search-form .form-control, .prod-search-form select.form-control { width: 100% !important; max-width: none; }
   .prod-search-form .search-input-wrap { width: 100%; }
-  /* Sub-category pickers stay hidden until there is something to pick */
-  .prod-search-form select:not(:has(option:nth-child(2))) { display: none; }
+
   .prod-keyboard-hint { display: none !important; }
   .prod-desk-table { display: none !important; }
   .mob-prod-list { display: block; }
