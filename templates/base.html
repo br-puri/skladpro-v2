@@ -356,6 +356,21 @@ input[type=checkbox].bulk-cb, input[type=checkbox]#select-all { width: 15px; hei
   transition: color .12s;
 }
 #mob-tabbar a.tab-active, #mob-tabbar button.tab-active { color: #1a6ef5; }
+/* Document form header fields (sale, purchase, quote): four across on desktop, two on phones */
+.sf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 16px}
+.sf-grid .form-group{min-width:0}
+.sf-grid .sf-wide{grid-column:span 2}
+.sf-grid .sf-full{grid-column:1/-1}
+@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px){
+  .sf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+}
+/* Phones: line-item search box (sale, purchase, quote forms) takes the full row, hint text hidden */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
+  .li-scan { flex-wrap: wrap; padding: 8px 10px !important; gap: 8px !important; }
+  .li-scan .li-scan-box { flex: 1 1 200px !important; max-width: none !important; min-width: 0; }
+  .li-scan .li-scan-hint { display: none; }
+  .li-scan .scan-dropdown, .li-scan .prod-dropdown { min-width: 0; left: 0; right: 0; }
+}
 tr[data-href] { cursor: pointer; }
 tr[data-href]:hover .sl-view { background: #1a6ef5 !important; color: #fff !important; border-color: #1a6ef5 !important; }
 #mob-tabbar a svg, #mob-tabbar button svg { flex-shrink: 0; }

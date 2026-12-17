@@ -6,14 +6,6 @@
 
 <style>
 .cust-opt.active{background:#f0f7ff}
-/* Header fields: four across on desktop, two on phones */
-.sf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 16px}
-.sf-grid .form-group{min-width:0}
-.sf-grid .sf-wide{grid-column:span 2}
-.sf-grid .sf-full{grid-column:1/-1}
-@media (max-width: 768px), (hover: none) and (pointer: coarse) and (max-height: 500px){
-  .sf-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
-}
 </style>
 
 <form method="post" action="{{ url_for('edit_sale', sid=sale['id']) if sale else url_for('add_sale') }}" style="max-width:1320px">
